@@ -1,0 +1,143 @@
+{
+ "lumen": 1,
+ "name": "tileset",
+ "description": "Seamless 256px game tiles: grass, stone, water, sand, dirt, brick, wood, lava",
+ "tags": [
+  "game",
+  "tiles",
+  "tileset",
+  "seamless",
+  "texture",
+  "2d"
+ ],
+ "palette": "retro-game",
+ "palettes": [
+  "retro-game"
+ ],
+ "size": [
+  1024,
+  512
+ ],
+ "seed": 4,
+ "layers": [
+  {
+   "type": "tileset",
+   "id": "tiles",
+   "tile": 256,
+   "columns": 4,
+   "kinds": [
+    "grass",
+    "stone",
+    "water",
+    "sand",
+    "dirt",
+    "brick",
+    "wood",
+    "lava"
+   ]
+  }
+ ],
+ "outputs": [
+  {
+   "name": "grass",
+   "layers": [
+    "tiles"
+   ],
+   "crop": [
+    0.0,
+    0.0,
+    0.25,
+    0.5
+   ]
+  },
+  {
+   "name": "stone",
+   "layers": [
+    "tiles"
+   ],
+   "crop": [
+    0.25,
+    0.0,
+    0.25,
+    0.5
+   ]
+  },
+  {
+   "name": "water",
+   "layers": [
+    "tiles"
+   ],
+   "crop": [
+    0.5,
+    0.0,
+    0.25,
+    0.5
+   ]
+  },
+  {
+   "name": "sand",
+   "layers": [
+    "tiles"
+   ],
+   "crop": [
+    0.75,
+    0.0,
+    0.25,
+    0.5
+   ]
+  },
+  {
+   "name": "dirt",
+   "layers": [
+    "tiles"
+   ],
+   "crop": [
+    0.0,
+    0.5,
+    0.25,
+    0.5
+   ]
+  },
+  {
+   "name": "brick",
+   "layers": [
+    "tiles"
+   ],
+   "crop": [
+    0.25,
+    0.5,
+    0.25,
+    0.5
+   ]
+  },
+  {
+   "name": "wood",
+   "layers": [
+    "tiles"
+   ],
+   "crop": [
+    0.5,
+    0.5,
+    0.25,
+    0.5
+   ]
+  },
+  {
+   "name": "lava",
+   "layers": [
+    "tiles"
+   ],
+   "crop": [
+    0.75,
+    0.5,
+    0.25,
+    0.5
+   ]
+  }
+ ],
+ "post": {
+  "vignette": 0.0,
+  "grain": 0.0,
+  "tonemap": "none"
+ }
+}

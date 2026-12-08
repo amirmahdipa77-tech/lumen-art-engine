@@ -221,18 +221,18 @@ fn ridge_n(l: &Ridge, u: f32, seed: u32, period: i32) -> f32 {
     match l.style.as_str() {
         "jagged" | "lowpoly" => ridged(u, 0.37, seed, oct, l.roughness, period),
         "dunes" => {
-            let v = fbm_p(u * 0.7, 3.1, seed, 3, 0.5, if period > 0 { period } else { 0 });
+            let v = fbm_p(u * 0.7, 3.1, seed, 3, 0.5, period.max(0), 0);
             let ph = u * 1.3 + 0.45 * v;
             let f = ph - ph.floor();
             let rise = 0.72;
             let t = if f < rise { smoothstep(0.0, rise, f) } else { 1.0 - smoothstep(rise, 1.0, f).powf(0.7) };
-            let amp = 0.55 + 0.45 * (0.5 + 0.5 * fbm_p(u * 0.35, 7.7, seed ^ 99, 2, 0.5, if period > 0 { (period / 2).max(1) } else { 0 }));
+            let amp = 0.55 + 0.45 * (0.5 + 0.5 * fbm_p(u * 0.35, 7.7, seed ^ 99, 2, 0.5, if period > 0 { (period / 2).max(1) } else { 0 }, 0));
             t * amp
         }
         _ => {
             let g = if l.style == "hills" { l.roughness * 0.6 } else { l.roughness };
             let oct = if l.style == "hills" { oct.min(3) } else { oct };
-            (0.5 + 0.85 * fbm_p(u, 0.37, seed, oct, g, period)).clamp(0.0, 1.0)
+            (0.5 + 0.85 * fbm_p(u, 0.37, seed, oct, g, period, 0)).clamp(0.0, 1.0)
         }
     }
 }
@@ -364,8 +364,8 @@ fn ridge(l: &Ridge, ctx: &Ctx, out: &mut Canvas, idx: u32) -> Result<(), String>
                 let iy = gy.floor() as i32;
                 let pt = |i: i32, j: i32| -> (f32, f32) {
                     let wi = if l.tile { i.rem_euclid((w / facet).round().max(1.0) as i32) } else { i };
-                    let jx = (rand2(wi, j, seed ^ 0xa1) - 0.5) * 0.55;
-                    let jy = (rand2(wi, j, seed ^ 0xb2) - 0.5) * 0.55;
+                    let jx = (rand2(wi, j, seed ^ 0xa1) - 0.5) * 0.7;
+                    let jy = (rand2(wi, j, seed ^ 0xb2) - 0.5) * 0.7;
                     ((i as f32 + 0.5 + jx) * facet, (j as f32 + 0.5 + jy) * facet)
                 };
                 // find which triangle of the 4 surrounding points: use cell of the shifted lattice
@@ -380,7 +380,7 @@ fn ridge(l: &Ridge, ctx: &Ctx, out: &mut Canvas, idx: u32) -> Result<(), String>
                 let p11 = pt(cx0 + 1, cy0 + 1);
                 let side = (p11.0 - p00.0) * (py - p00.1) - (p11.1 - p00.1) * (px - p00.0);
                 let tri = if side < 0.0 { [p00, p10, p11] } else { [p00, p11, p01] };
-                let amp = l.amplitude * h * 1.4;
+                let amp = facet * 2.2;
                 let v3: Vec<[f32; 3]> = tri.iter().map(|p| [p.0, p.1, zf(p.0, p.1) * amp]).collect();
                 let a = [v3[1][0] - v3[0][0], v3[1][1] - v3[0][1], v3[1][2] - v3[0][2]];
                 let b = [v3[2][0] - v3[0][0], v3[2][1] - v3[0][1], v3[2][2] - v3[0][2]];
@@ -390,7 +390,7 @@ fn ridge(l: &Ridge, ctx: &Ctx, out: &mut Canvas, idx: u32) -> Result<(), String>
                 }
                 let nl = (nrm[0] * nrm[0] + nrm[1] * nrm[1] + nrm[2] * nrm[2]).sqrt().max(1e-6);
                 let d = (nrm[0] * lv[0] + nrm[1] * lv[1] + nrm[2] * lv[2]) / nl;
-                lit = (d - 0.55) * 2.2 + slope.clamp(-1.0, 1.0) * dir * 0.4 * (-depth / (h * 0.05)).exp();
+                lit = (d - 0.62) * 2.6 + slope.clamp(-1.0, 1.0) * dir * 0.4 * (-depth / (h * 0.05)).exp();
             } else if l.style == "dunes" {
                 let sx = ((px + depth * 0.8).clamp(0.0, w - 2.0)) as usize;
                 let s2 = prof.edge[(sx + 1).min(ctx.w - 1)] - prof.edge[sx.saturating_sub(1)];
@@ -411,17 +411,17 @@ fn ridge(l: &Ridge, ctx: &Ctx, out: &mut Canvas, idx: u32) -> Result<(), String>
             }
         }
         if let Some((s, sc)) = &snow {
-            let n = prof.n[x];
-            if n > s.line {
-                let reach = (n - s.line) * l.amplitude * h * 1.6 * s.amount;
-                let wob = fbm(px / h * 18.0, py / h * 18.0, seed ^ 0x51, 3, 0.5) * h * 0.012;
-                let gully = (zf(px, py) - 0.45) * h * 0.04;
-                let m = ((reach + wob + gully - depth) / 1.5).clamp(0.0, 1.0);
-                if m > 0.0 {
-                    let sl = (slope * dir).clamp(-1.0, 1.0);
-                    let lit_snow = if sl >= 0.0 { *sc } else { sc.mix(shade_c, 0.35 + 0.2 * (-sl)) };
-                    c = c.mix(lit_snow, m);
-                }
+            // snow above an (irregular) altitude line, thinner on steep gullies
+            let alt = (l.y * h - py) / (l.amplitude * h).max(1.0);
+            let wob = fbm(px / h * 14.0, py / h * 14.0, seed ^ 0x51, 3, 0.5) * 0.12;
+            let gully = (zf(px, py) - 0.5) * 0.5;
+            let line = s.line + wob - gully * s.amount.min(2.0) * 0.6;
+            let m = (((alt - line) * l.amplitude * h * 0.25 * s.amount) + 0.5).clamp(0.0, 1.0);
+            if m > 0.0 {
+                let gx = zf(px + 2.0, py) - zf(px - 2.0, py);
+                let sl = (gx * dir * 8.0 + (slope * dir).clamp(-1.0, 1.0) * (-depth / (h * 0.03)).exp()).clamp(-1.0, 1.0);
+                let lit_snow = if sl >= 0.0 { *sc } else { sc.mix(shade_c, 0.25 + 0.35 * (-sl)) };
+                c = c.mix(lit_snow, m);
             }
         }
         if l.rim > 0.0 {
@@ -471,7 +471,7 @@ fn water(l: &Water, ctx: &Ctx, out: &mut Canvas, canvas: &Canvas, idx: u32) -> R
         let n0 = fbm(wx, wz * 3.0, seed, 4, 0.5);
         let nx = fbm(wx + e, wz * 3.0, seed, 4, 0.5) - n0;
         let nz = fbm(wx, wz * 3.0 + e, seed, 4, 0.5) - n0;
-        let amp = l.ripple * h * 0.15 * (0.15 + dz);
+        let amp = l.ripple * h * 0.05 * (0.1 + dz);
         let wave = if l.waves > 0.0 { (wz * 9.0 + n0 * 3.0).sin() * l.waves } else { 0.0 };
         let rx = px + nx * amp * 3.0;
         let ry = 2.0 * yh - py + (nz * amp * 4.0 + wave * h * 0.004 * (0.3 + dz)) - 1.0;
@@ -563,23 +563,23 @@ fn aurora(l: &Aurora, ctx: &Ctx, out: &mut Canvas, idx: u32) -> Result<(), Strin
         for k in 0..nrib {
             let ks = seed.wrapping_add(k * 101);
             let u = (px - w * 0.5) / h;
-            let base = (l.y + k as f32 * 0.06) * h
+            let base = (l.y - k as f32 * 0.07) * h
                 + l.sway * h * (fbm(u * 0.9 + k as f32 * 7.0, 1.3, ks, 3, 0.5) * 1.6 + (u * 1.3 + k as f32).sin() * 0.4);
-            let hgt = (base - py) / (l.height * h * (1.0 - k as f32 * 0.25));
-            if hgt < -0.15 {
+            let hgt = (base - py) / (l.height * h * (1.0 - k as f32 * 0.2));
+            if hgt < -0.4 {
                 continue;
             }
             let prof = if hgt >= 0.0 {
-                (-hgt * 2.6).exp() * smoothstep(0.0, 0.03, hgt + 0.01)
+                (-hgt * 2.4).exp() * smoothstep(-0.02, 0.06, hgt)
             } else {
-                (hgt * 28.0).exp() * 0.35
+                (hgt * 9.0).exp() * 0.35
             };
-            let warp = fbm(u * 2.0, py / h * 0.6, ks ^ 0x9, 2, 0.5) * 0.6;
-            let ray = 0.5 + 0.5 * fbm((u + warp) * 38.0, py / h * 0.8, ks ^ 0x5, 2, 0.6);
+            let warp = fbm(u * 1.4, py / h * 0.25, ks ^ 0x9, 2, 0.5) * 0.18;
+            let ray = 0.5 + 0.5 * fbm((u + warp) * 55.0, py / h * 0.35, ks ^ 0x5, 2, 0.5);
             let rays = 1.0 - l.rays + l.rays * ray * ray * 1.8;
             let curtain = smoothstep(-0.25, 0.55, fbm(u * 1.1 + k as f32 * 3.0, 0.7, ks ^ 0x13, 3, 0.5) + 0.15);
             let col = c0.mix(c1, (hgt * 1.1).clamp(0.0, 1.0));
-            let s = prof * rays * curtain * l.intensity * (1.0 - k as f32 * 0.25);
+            let s = prof * rays * curtain * l.intensity * (1.0 - k as f32 * 0.3);
             acc = acc.add(col.scale(s.max(0.0)));
         }
         px_add(acc, 1.0)
@@ -641,7 +641,7 @@ fn grid(l: &Grid, ctx: &Ctx, out: &mut Canvas) -> Result<(), String> {
         let dist_z = fz.min(1.0 - fz) * sp / dzdp;
         let spz = sp / dzdp;
         let fade_z = smoothstep(2.5, 10.0, spz);
-        let fx = (wx / sp + 0.5).fract();
+        let fx = (wx / sp + 0.5).rem_euclid(1.0);
         let dist_x = fx.min(1.0 - fx) * sp / dxdp;
         let spx = sp / dxdp;
         let fade_x = smoothstep(2.5, 10.0, spx);
@@ -816,7 +816,7 @@ fn forest(l: &Forest, ctx: &Ctx, out: &mut Canvas, idx: u32) -> Result<(), Strin
     let period = if l.tile { ((w / h * 2.0).round() as i32).max(1) } else { 0 };
     let base_y = |px: f32| -> f32 {
         let u = if l.tile { px / w * period as f32 } else { px / h * 2.0 };
-        l.y * h + l.undulation * h * fbm_p(u, 0.5, seed, 3, 0.5, period)
+        l.y * h + l.undulation * h * fbm_p(u, 0.5, seed, 3, 0.5, period, 0)
     };
     struct Tree {
         x: f32,

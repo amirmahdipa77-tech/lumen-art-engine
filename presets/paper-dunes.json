@@ -1,0 +1,131 @@
+{
+ "lumen": 1,
+ "name": "paper-dunes",
+ "description": "Layered paper-cut desert dunes under a soft sun",
+ "tags": [
+  "desert",
+  "dunes",
+  "minimal",
+  "paper",
+  "warm",
+  "calm"
+ ],
+ "palette": "desert-gold",
+ "palettes": [
+  "desert-gold",
+  "sakura-pastel",
+  "ocean-dusk",
+  "golden-hour",
+  "monochrome-ink"
+ ],
+ "size": "desktop",
+ "seed": 12,
+ "layers": [
+  {
+   "type": "sky",
+   "stops": [
+    [
+     0,
+     "@sky_mid"
+    ],
+    [
+     0.7,
+     "@horizon"
+    ],
+    [
+     1,
+     "@highlight"
+    ]
+   ],
+   "span": [
+    0,
+    0.6
+   ]
+  },
+  {
+   "type": "sun",
+   "x": 0.68,
+   "y": 0.34,
+   "radius": 0.11,
+   "color": "@highlight",
+   "glow": 3.5,
+   "glow_strength": 0.3,
+   "glow_color": "@glow"
+  },
+  {
+   "type": "ridge",
+   "style": "dunes",
+   "y": 0.56,
+   "amplitude": 0.1,
+   "scale": 0.9,
+   "color": "@far",
+   "color_bottom": "mix(@far,@mid,0.4)",
+   "light": 0.35,
+   "light_x": 0.7,
+   "shadow": 0.25,
+   "shadow_size": 0.02,
+   "seed": 1
+  },
+  {
+   "type": "ridge",
+   "style": "dunes",
+   "y": 0.66,
+   "amplitude": 0.12,
+   "scale": 0.8,
+   "color": "mix(@far,@mid,0.5)",
+   "color_bottom": "@mid",
+   "light": 0.45,
+   "light_x": 0.7,
+   "shadow": 0.28,
+   "shadow_size": 0.025,
+   "seed": 2
+  },
+  {
+   "type": "ridge",
+   "style": "dunes",
+   "y": 0.77,
+   "amplitude": 0.13,
+   "scale": 0.7,
+   "color": "@mid",
+   "color_bottom": "mix(@mid,@near,0.6)",
+   "light": 0.5,
+   "light_x": 0.7,
+   "shadow": 0.3,
+   "shadow_size": 0.03,
+   "seed": 3
+  },
+  {
+   "type": "ridge",
+   "style": "dunes",
+   "y": 0.9,
+   "amplitude": 0.14,
+   "scale": 0.65,
+   "color": "@near",
+   "color_bottom": "mix(@near,@ground,0.6)",
+   "light": 0.55,
+   "light_x": 0.7,
+   "shadow": 0.32,
+   "shadow_size": 0.035,
+   "seed": 4
+  },
+  {
+   "type": "ridge",
+   "style": "dunes",
+   "y": 1.02,
+   "amplitude": 0.12,
+   "scale": 0.6,
+   "color": "@ground",
+   "color_bottom": "@ink",
+   "light": 0.5,
+   "light_x": 0.7,
+   "shadow": 0.35,
+   "shadow_size": 0.04,
+   "seed": 5
+  }
+ ],
+ "post": {
+  "vignette": 0.18,
+  "grain": 0.02,
+  "contrast": 0.04
+ }
+}

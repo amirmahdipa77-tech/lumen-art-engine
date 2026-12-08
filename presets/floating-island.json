@@ -1,0 +1,210 @@
+{
+ "lumen": 1,
+ "name": "floating-island",
+ "description": "A low-poly floating island with pine trees drifting above the clouds (3D + 2D sky)",
+ "tags": [
+  "3d",
+  "fantasy",
+  "island",
+  "floating",
+  "low-poly",
+  "clouds",
+  "game"
+ ],
+ "palette": "golden-hour",
+ "palettes": [
+  "golden-hour",
+  "alpine-morning",
+  "sakura-pastel",
+  "ember-dusk",
+  "retro-game"
+ ],
+ "size": "desktop",
+ "seed": 8,
+ "layers": [
+  {
+   "type": "sky",
+   "stops": [
+    [
+     0,
+     "@sky_top"
+    ],
+    [
+     0.6,
+     "@sky_mid"
+    ],
+    [
+     1,
+     "@horizon"
+    ]
+   ]
+  },
+  {
+   "type": "sun",
+   "x": 0.8,
+   "y": 0.24,
+   "radius": 0.045,
+   "color": "@sun",
+   "glow": 7,
+   "glow_strength": 0.45
+  },
+  {
+   "type": "clouds",
+   "y0": 0.05,
+   "y1": 0.4,
+   "coverage": 0.3,
+   "softness": 0.1,
+   "scale": 0.9,
+   "stretch": 4,
+   "color": "@highlight",
+   "shade": "mix(@sky_mid,@sky_top,0.4)",
+   "light_x": 0.8,
+   "light_y": 0.24,
+   "density": 0.7,
+   "edge_glow": 0.3,
+   "seed": 1
+  },
+  {
+   "type": "clouds",
+   "y0": 0.6,
+   "y1": 1.0,
+   "coverage": 0.55,
+   "softness": 0.1,
+   "scale": 0.6,
+   "stretch": 2.6,
+   "color": "@highlight",
+   "shade": "mix(@horizon,@sky_mid,0.5)",
+   "light_x": 0.8,
+   "light_y": 0.2,
+   "density": 0.95,
+   "edge_glow": 0.2,
+   "seed": 2
+  },
+  {
+   "type": "render3d",
+   "transparent": true,
+   "camera": {
+    "position": [
+     0,
+     0.9,
+     9.5
+    ],
+    "target": [
+     0,
+     -0.25,
+     0
+    ],
+    "fov": 30
+   },
+   "sky": {
+    "kind": "physical",
+    "zenith": "@sky_top",
+    "horizon": "@horizon",
+    "ground": "mix(@horizon,@sky_mid,0.5)",
+    "intensity": 0.9,
+    "sun_color": "@sun",
+    "sun_intensity": 3.2,
+    "sun_elevation": 32,
+    "sun_azimuth": 235,
+    "sun_size": 3
+   },
+   "materials": {
+    "land": {
+     "kind": "diffuse",
+     "color": "#ffffff"
+    },
+    "stone": {
+     "kind": "diffuse",
+     "color": "#8d8790"
+    }
+   },
+   "objects": [
+    {
+     "shape": "island",
+     "radius": 2.0,
+     "height": 0.35,
+     "depth": 2.4,
+     "seed": 3,
+     "trees": 9,
+     "rocks": 4,
+     "tree_style": "mixed",
+     "material": "land",
+     "colors": {
+      "grass": "#7cb35a",
+      "grass2": "#a9cf62",
+      "dirt": "#9a6644",
+      "rock": "#7d7278",
+      "leaves": "#3f8f52",
+      "trunk": "#6b4630"
+     },
+     "rotate": [
+      0,
+      20,
+      0
+     ]
+    },
+    {
+     "shape": "rock",
+     "radius": 0.28,
+     "seed": 5,
+     "squash": 0.8,
+     "position": [
+      -2.9,
+      0.5,
+      -0.6
+     ],
+     "material": "stone"
+    },
+    {
+     "shape": "rock",
+     "radius": 0.18,
+     "seed": 9,
+     "squash": 0.8,
+     "position": [
+      2.7,
+      -0.9,
+      0.4
+     ],
+     "material": "stone"
+    },
+    {
+     "shape": "rock",
+     "radius": 0.12,
+     "seed": 2,
+     "squash": 0.8,
+     "position": [
+      -2.3,
+      -1.6,
+      0.8
+     ],
+     "material": "stone"
+    }
+   ],
+   "spp": 48,
+   "preview_spp": 10,
+   "bounces": 5
+  },
+  {
+   "type": "clouds",
+   "y0": 0.78,
+   "y1": 1.05,
+   "coverage": 0.4,
+   "softness": 0.12,
+   "scale": 0.5,
+   "stretch": 2.2,
+   "color": "@highlight",
+   "shade": "mix(@horizon,@sky_mid,0.6)",
+   "light_x": 0.8,
+   "light_y": 0.2,
+   "density": 0.9,
+   "edge_glow": 0.1,
+   "seed": 7
+  }
+ ],
+ "post": {
+  "vignette": 0.2,
+  "grain": 0.01,
+  "bloom": 0.12,
+  "bloom_threshold": 0.75
+ }
+}

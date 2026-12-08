@@ -1,0 +1,125 @@
+{
+ "lumen": 1,
+ "name": "parallax-forest",
+ "description": "Game parallax background: 4 seamless layers (sky, far hills, mid forest, near forest)",
+ "tags": [
+  "game",
+  "parallax",
+  "background",
+  "forest",
+  "seamless",
+  "2d"
+ ],
+ "palette": "retro-game",
+ "palettes": [
+  "retro-game",
+  "forest-mist",
+  "golden-hour",
+  "ember-dusk",
+  "sakura-pastel"
+ ],
+ "size": "fhd",
+ "seed": 10,
+ "layers": [
+  {
+   "type": "sky",
+   "id": "sky",
+   "stops": [
+    [
+     0,
+     "@sky_top"
+    ],
+    [
+     0.7,
+     "@sky_mid"
+    ],
+    [
+     1,
+     "@horizon"
+    ]
+   ]
+  },
+  {
+   "type": "sun",
+   "id": "sky2",
+   "x": 0.75,
+   "y": 0.25,
+   "radius": 0.06,
+   "color": "@sun",
+   "glow": 4,
+   "glow_strength": 0.35
+  },
+  {
+   "type": "ridge",
+   "id": "far",
+   "style": "hills",
+   "tile": true,
+   "y": 0.62,
+   "amplitude": 0.2,
+   "scale": 0.5,
+   "color": "@far",
+   "color_bottom": "mix(@far,@mid,0.5)",
+   "light": 0.25,
+   "haze": 0.15,
+   "seed": 1
+  },
+  {
+   "type": "forest",
+   "id": "mid",
+   "style": "round",
+   "tile": true,
+   "y": 0.74,
+   "height": 0.12,
+   "density": 16,
+   "color": "@mid",
+   "undulation": 0.02,
+   "seed": 2
+  },
+  {
+   "type": "forest",
+   "id": "near",
+   "style": "pine",
+   "tile": true,
+   "y": 0.88,
+   "height": 0.22,
+   "density": 9,
+   "color": "@near",
+   "undulation": 0.02,
+   "seed": 3
+  }
+ ],
+ "outputs": [
+  {
+   "name": "1_sky",
+   "layers": [
+    "sky",
+    "sky2"
+   ]
+  },
+  {
+   "name": "2_far",
+   "layers": [
+    "far"
+   ],
+   "transparent": true
+  },
+  {
+   "name": "3_mid",
+   "layers": [
+    "mid"
+   ],
+   "transparent": true
+  },
+  {
+   "name": "4_near",
+   "layers": [
+    "near"
+   ],
+   "transparent": true
+  }
+ ],
+ "post": {
+  "vignette": 0.0,
+  "grain": 0.0
+ }
+}

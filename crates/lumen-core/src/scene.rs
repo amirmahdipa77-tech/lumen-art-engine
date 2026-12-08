@@ -49,6 +49,9 @@ pub struct Output {
     pub layers: Vec<String>,
     #[serde(default)]
     pub transparent: bool,
+    /// optional crop [x, y, w, h] as fractions of the frame
+    #[serde(default)]
+    pub crop: Option<[f32; 4]>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

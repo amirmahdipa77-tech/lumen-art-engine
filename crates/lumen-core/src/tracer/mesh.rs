@@ -290,8 +290,8 @@ pub struct IslandParams {
 
 pub fn island(p: &IslandParams) -> Vec<RawTri> {
     let mut out = vec![];
-    let rings = 20;
-    let segs = 56;
+    let rings: usize = 20;
+    let segs: usize = 56;
     let s = p.seed;
     let edge_r = |a: f32| p.radius * (0.82 + 0.18 * (0.5 + 0.5 * fbm(a.cos() * 1.3 + 3.0, a.sin() * 1.3, s, 3, 0.5)));
     let top_h = |x: f32, z: f32, rn: f32| -> f32 {
@@ -305,7 +305,7 @@ pub fn island(p: &IslandParams) -> Vec<RawTri> {
         let mut ring = vec![];
         for j in 0..segs {
             let a = j as f32 / segs as f32 * std::f32::consts::TAU + if i % 2 == 1 { 0.5 / segs as f32 * std::f32::consts::TAU } else { 0.0 };
-            let jit = if i > 0 && i < rings { (rand2(i, j, s) - 0.5) * 0.4 / rings as f32 } else { 0.0 };
+            let jit = if i > 0 && i < rings { (rand2(i as i32, j as i32, s) - 0.5) * 0.4 / rings as f32 } else { 0.0 };
             let r = edge_r(a) * (rn + jit);
             let (x, z) = (a.cos() * r, a.sin() * r);
             ring.push(v3(x, top_h(x, z, rn), z));
@@ -334,7 +334,7 @@ pub fn island(p: &IslandParams) -> Vec<RawTri> {
         }
     }
     // cliffs and rocky underside: levels downward from the rim
-    let levels = 9;
+    let levels: i32 = 9;
     let mut prev: Vec<V3> = top[rings].clone();
     for k in 1..=levels {
         let kf = k as f32 / levels as f32;

@@ -1,0 +1,113 @@
+{
+ "lumen": 1,
+ "name": "ringed-planet",
+ "description": "A ringed gas giant and its moon against a glowing nebula",
+ "tags": [
+  "space",
+  "planet",
+  "rings",
+  "nebula",
+  "sci-fi",
+  "stars"
+ ],
+ "palette": "deep-cosmos",
+ "palettes": [
+  "deep-cosmos",
+  "midnight-teal",
+  "lava-noir",
+  "neon-synth"
+ ],
+ "size": "desktop",
+ "seed": 5,
+ "layers": [
+  {
+   "type": "sky",
+   "stops": [
+    [
+     0,
+     "@sky_top"
+    ],
+    [
+     0.6,
+     "@sky_mid"
+    ],
+    [
+     1,
+     "@sky_top"
+    ]
+   ]
+  },
+  {
+   "type": "nebula",
+   "x": 0.35,
+   "y": 0.5,
+   "angle": -28,
+   "width": 0.22,
+   "length": 0.85,
+   "colors": [
+    "@glow",
+    "@accent",
+    "@accent2"
+   ],
+   "intensity": 0.65,
+   "scale": 1.3,
+   "dust": 0.55
+  },
+  {
+   "type": "stars",
+   "count": 1300,
+   "y0": 0,
+   "y1": 1,
+   "size": 1.0,
+   "fade": 0.0,
+   "twinkle": 0.03
+  },
+  {
+   "type": "planet",
+   "x": 0.64,
+   "y": 0.5,
+   "radius": 0.24,
+   "colors": [
+    "mix(@mid,@glow,0.4)",
+    "mix(@accent,@glow,0.45)",
+    "@accent",
+    "mix(@highlight,@accent,0.5)"
+   ],
+   "light": [
+    -0.75,
+    -0.25,
+    0.6
+   ],
+   "atmosphere": "@accent2",
+   "atmosphere_strength": 0.7,
+   "bands": 8,
+   "turbulence": 0.35,
+   "rings": {
+    "inner": 1.32,
+    "outer": 2.15,
+    "tilt": 13,
+    "angle": -14,
+    "color": "mix(@highlight,@accent,0.3)",
+    "color2": "@glow",
+    "opacity": 0.8
+   }
+  },
+  {
+   "type": "sun",
+   "x": 0.2,
+   "y": 0.27,
+   "radius": 0.028,
+   "color": "#cfc8de",
+   "glow": 2.0,
+   "glow_strength": 0.12,
+   "glow_color": "@accent2",
+   "style": "moon"
+  }
+ ],
+ "post": {
+  "vignette": 0.35,
+  "grain": 0.012,
+  "bloom": 0.2,
+  "bloom_threshold": 0.6
+ }
+}

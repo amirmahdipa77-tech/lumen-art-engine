@@ -77,6 +77,19 @@ impl Canvas {
         });
     }
 
+    pub fn crop(&self, f: [f32; 4]) -> Canvas {
+        let x0 = ((f[0] * self.w as f32).round() as usize).min(self.w - 1);
+        let y0 = ((f[1] * self.h as f32).round() as usize).min(self.h - 1);
+        let w = ((f[2] * self.w as f32).round() as usize).clamp(1, self.w - x0);
+        let h = ((f[3] * self.h as f32).round() as usize).clamp(1, self.h - y0);
+        let mut c = Canvas::new(w, h);
+        for y in 0..h {
+            for x in 0..w {
+                c.px[y * w + x] = self.px[(y + y0) * self.w + x + x0];
+            }
+        }
+        c
+    }
     pub fn blur(&self, radius: f32) -> Canvas {
         if radius < 0.5 {
             return self.clone();

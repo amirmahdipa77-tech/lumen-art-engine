@@ -1,0 +1,142 @@
+{
+ "lumen": 1,
+ "name": "synthwave-horizon",
+ "description": "Retro synthwave: striped sun over neon mountains and an endless grid",
+ "tags": [
+  "synthwave",
+  "retro",
+  "80s",
+  "neon",
+  "outrun",
+  "grid"
+ ],
+ "palette": "neon-synth",
+ "palettes": [
+  "neon-synth",
+  "lava-noir",
+  "midnight-teal",
+  "deep-cosmos"
+ ],
+ "size": "desktop",
+ "seed": 3,
+ "layers": [
+  {
+   "type": "sky",
+   "stops": [
+    [
+     0,
+     "@sky_top"
+    ],
+    [
+     0.6,
+     "@sky_mid"
+    ],
+    [
+     1,
+     "mix(@horizon,@sky_mid,0.35)"
+    ]
+   ],
+   "span": [
+    0,
+    0.62
+   ]
+  },
+  {
+   "type": "stars",
+   "count": 420,
+   "y0": 0,
+   "y1": 0.45,
+   "size": 1.0,
+   "fade": 1.0,
+   "twinkle": 0.04
+  },
+  {
+   "type": "glow",
+   "x": 0.5,
+   "y": 0.6,
+   "radius": 0.7,
+   "color": "@glow",
+   "strength": 0.35,
+   "squash": 0.35
+  },
+  {
+   "type": "sun",
+   "x": 0.5,
+   "y": 0.43,
+   "radius": 0.2,
+   "color": "@sun",
+   "color_bottom": "@glow",
+   "bands": 7,
+   "band_start": 0.48,
+   "glow": 2.5,
+   "glow_strength": 0.45,
+   "glow_color": "@glow"
+  },
+  {
+   "type": "ridge",
+   "style": "jagged",
+   "y": 0.62,
+   "amplitude": 0.15,
+   "scale": 0.55,
+   "roughness": 0.5,
+   "octaves": 5,
+   "color": "@far",
+   "color_bottom": "@near",
+   "light": 0.6,
+   "light_x": 0.5,
+   "rim": 1.1,
+   "rim_color": "@accent",
+   "seed": 11,
+   "peak": {
+    "x": 0.18,
+    "height": 0.5,
+    "width": 0.12
+   }
+  },
+  {
+   "type": "ridge",
+   "style": "jagged",
+   "y": 0.62,
+   "amplitude": 0.07,
+   "scale": 0.35,
+   "color": "@near",
+   "color_bottom": "@ink",
+   "light": 0.5,
+   "rim": 0.8,
+   "rim_color": "@accent2",
+   "seed": 12,
+   "peak": {
+    "x": 0.84,
+    "height": 0.7,
+    "width": 0.1
+   }
+  },
+  {
+   "type": "grid",
+   "y": 0.62,
+   "color": "@accent2",
+   "floor": "@ink",
+   "floor_far": "mix(@sky_mid,@ink,0.5)",
+   "spacing": 1.0,
+   "width": 1.4,
+   "glow": 0.8
+  },
+  {
+   "type": "glow",
+   "x": 0.5,
+   "y": 0.62,
+   "radius": 0.6,
+   "color": "@accent2",
+   "strength": 0.25,
+   "squash": 0.05
+  }
+ ],
+ "post": {
+  "vignette": 0.35,
+  "grain": 0.015,
+  "bloom": 0.4,
+  "bloom_threshold": 0.6,
+  "bloom_radius": 0.012,
+  "saturation": 1.1
+ }
+}
