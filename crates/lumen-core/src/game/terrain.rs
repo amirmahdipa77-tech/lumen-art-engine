@@ -58,6 +58,8 @@ impl Default for TerrainTiles {
 const COLS: usize = 8;
 const TILE_ROWS: usize = 3;
 const DECO_ROWS: usize = 2;
+/// decoration ground line, in tiles above the frame bottom
+const GROUND: f32 = 0.12;
 
 pub fn atlas_size(l: &TerrainTiles) -> (usize, usize) {
     let t = l.tile.clamp(16, 512) as usize;
@@ -295,7 +297,7 @@ fn shade_tile(k: Kind, x: f32, y: f32, t: f32, m: &Mat, lit: &Lit, seed: u32) ->
             return;
         }
         let k = smoothstep(0.0, 0.18, cd);
-        *alb = m.rock.scale(0.55 + 0.2 * shade).mix(m.soil, 0.45);
+        *alb = m.rock.scale(0.42 + 0.15 * shade).mix(m.soil, 0.5);
         *n3 = norm3([-0.45 * (1.0 - k) * lit.l2[0].signum() * -1.0, -0.5 * (1.0 - k), 0.6 + k]);
     };
     if stone_sel && dd > 0.14 * t {
@@ -431,6 +433,7 @@ pub fn render(l: &TerrainTiles, ctx: &Ctx) -> Result<SheetOut, String> {
     }
     // decorations
     let mut decos: Vec<(String, Canvas)> = vec![];
+    let mut pivots: Vec<serde_json::Value> = vec![];
     if l.decorations {
         let leaf = ctx.c(&l.foliage)?;
         let leaf_d = ctx.c(&l.foliage_dark)?;
@@ -454,6 +457,7 @@ pub fn render(l: &TerrainTiles, ctx: &Ctx) -> Result<SheetOut, String> {
         let _ = positions;
         // pack: row 3 = bush_a(2) bush_b rock_a rock_b tuft_a tuft_b flowers ; row 4 = mushrooms pebbles tree(2x1 scaled) ...
         let mut cursor = (0usize, TILE_ROWS);
+        let _ = &mut pivots;
         for (name, cw, chh) in specs.iter() {
             let (cw, chh) = if *name == "tree" { (2, 1) } else { (*cw, *chh) };
             if cursor.0 + cw > COLS {
@@ -463,9 +467,13 @@ pub fn render(l: &TerrainTiles, ctx: &Ctx) -> Result<SheetOut, String> {
                 break;
             }
             let (w, h) = (cw * t, chh * t);
-            let mut c = Canvas::new(w, h);
-            let base = h as f32 - 0.1 * tf;
-            let cxp = w as f32 * 0.5;
+            // draw on a roomy canvas, then fit into the frame with transparent padding
+            let (bw2, bh2) = (w * 2, h * 2);
+            let mut c = Canvas::new(bw2, bh2);
+            let base = bh2 as f32 * 0.7;
+            let cxp = bw2 as f32 * 0.5;
+            let w = bw2;
+            let h = bh2;
             let mut objs: Vec<Box<dyn Obj>> = vec![];
             let pl = Arc::new(vec![]);
             let mut foot = Foot { x: cxp, y: base, w: 0.3 * tf, h: 0.3 * tf };
@@ -528,8 +536,12 @@ pub fn render(l: &TerrainTiles, ctx: &Ctx) -> Result<SheetOut, String> {
             let mut layer = Canvas::new(w, h);
             draw(&mut layer, &objs, false);
             comp(&mut c, &layer);
+            let (w, h) = (cw * t, chh * t);
+            let c = fit(&c, w, h, (0.04 * tf).max(3.0), base, h as f32 - GROUND * tf);
+            let _ = GROUND;
             blit(&mut img, &c, (cursor.0 * t) as isize, (cursor.1 * t) as isize);
             frames.push(Frame::new(name, cursor.0 * t, cursor.1 * t, w, h).role("decoration"));
+            pivots.push(serde_json::json!({"name": name, "pivot": [0.5, (h as f32 - GROUND * tf) / h as f32]}));
             decos.push((name.to_string(), c));
             cursor.0 += cw;
         }
@@ -548,6 +560,8 @@ pub fn render(l: &TerrainTiles, ctx: &Ctx) -> Result<SheetOut, String> {
             "platform_*": "air above and below (1 tile thick)", "center": "fully surrounded (use _2/_3 variants at random)"
         },
         "surface_offset_px": (0.24 * t as f32).round(),
+        "decoration_pivots": pivots,
+        "decoration_note": "pivot = ground contact point (fraction of the frame); place it on the tile surface line",
         "light": {"angle": ctx.light.angle, "elevation": ctx.light.elevation}
     });
     let _ = crop_px;
@@ -666,9 +680,54 @@ fn preview(l: &TerrainTiles, ctx: &Ctx, tiles: &[(String, Canvas)], decos: &[(St
         }
         if let Some((_, d)) = decos.iter().find(|d| d.0 == order[i % order.len()]) {
             let x = (*c * t) as isize + t as isize / 2 - d.w as isize / 2;
-            let y = (*r * t) as isize + surf - d.h as isize + (0.1 * t as f32) as isize + 2;
+            let y = (*r * t) as isize + surf - (d.h as f32 - GROUND * t as f32) as isize + 3;
             blit(&mut img, d, x, y);
         }
     }
     Ok(img)
+}
+
+/// Fit a sprite drawn on a roomy canvas into w x h: keeps 1:1 scale when it fits, otherwise scales
+/// down; bottom-aligned (its ground line sits `pad` above the frame bottom), centred horizontally.
+fn fit(src: &Canvas, w: usize, h: usize, pad: f32, base: f32, ground_dst: f32) -> Canvas {
+    let (mut x0, mut y0, mut x1, mut y1) = (src.w, src.h, 0usize, 0usize);
+    for y in 0..src.h {
+        for x in 0..src.w {
+            if src.get(x, y)[3] > 0.004 {
+                x0 = x0.min(x);
+                y0 = y0.min(y);
+                x1 = x1.max(x);
+                y1 = y1.max(y);
+            }
+        }
+    }
+    let mut out = Canvas::new(w, h);
+    if x1 < x0 {
+        return out;
+    }
+    let cx = (x0 + x1 + 1) as f32 * 0.5;
+    let bw = (x1 - x0 + 1) as f32;
+    let above = (base - y0 as f32).max(1.0);
+    let below = (y1 as f32 + 1.0 - base).max(0.0);
+    let _ = below;
+    let s = ((w as f32 - 2.0 * pad) / bw).min((ground_dst - pad) / above).min(1.0);
+    out.fill(|x, y| {
+        let mut acc = [0.0f32; 4];
+        for (ox, oy) in [(0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75)] {
+            let dx = x as f32 + ox - w as f32 * 0.5;
+            let dy = y as f32 + oy - ground_dst;
+            let sx = cx + dx / s;
+            let sy = base + dy / s;
+            if sx < 0.0 || sy < 0.0 || sx >= src.w as f32 || sy >= src.h as f32 {
+                continue;
+            }
+            let p = src.sample(sx, sy);
+            let fade = if sy > base { clamp01((h as f32 - 1.5 - (y as f32 + oy)) / (h as f32 - ground_dst).max(1.0) * 1.6) } else { 1.0 };
+            for k in 0..4 {
+                acc[k] += p[k] * 0.25 * fade;
+            }
+        }
+        acc
+    });
+    out
 }

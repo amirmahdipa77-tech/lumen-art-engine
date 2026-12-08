@@ -64,11 +64,18 @@ enum Cmd {
     Check { scene: String },
     /// Print the JSON schema of the scene format
     Schema,
-    /// Quality report for a PNG (contrast, exposure, clutter)
+    /// Quality report for a PNG (contrast, exposure, clutter). Game checks: --tile x|xy (seams),
+    /// --sprite (padding, silhouette), or pass the render's .json to check every exported asset.
     Inspect {
         image: String,
         #[arg(long)]
         json: bool,
+        /// check seamless tiling: x (parallax layer) or xy (tile)
+        #[arg(long)]
+        tile: Option<String>,
+        /// check a transparent sprite: padding, fragments, silhouette readability
+        #[arg(long)]
+        sprite: bool,
     },
     /// List named output sizes
     Sizes,
@@ -247,16 +254,71 @@ fn run() -> Result<ExitCode, String> {
             }
         }
         Cmd::Schema => println!("{}", serde_json::to_string_pretty(&check::schema()).unwrap()),
-        Cmd::Inspect { image, json } => {
+        Cmd::Inspect { image, json, tile, sprite } => {
+            if image.ends_with(".json") {
+                // check every asset of a game render (frames / layers listed in its metadata)
+                let txt = std::fs::read_to_string(&image).map_err(|e| format!("{}: {}", image, e))?;
+                let m: serde_json::Value = serde_json::from_str(&txt).map_err(|e| e.to_string())?;
+                let dir = Path::new(&image).parent().map(|d| d.to_path_buf()).unwrap_or_default();
+                let mut reports = vec![];
+                let kind = m["kind"].as_str().unwrap_or("");
+                let mut items: Vec<(String, String, bool, bool)> = vec![];
+                if let Some(ls) = m["layers"].as_array() {
+                    for l in ls {
+                        let t = if l["seamless_x"].as_bool().unwrap_or(true) { "x" } else { "" };
+                        items.push((l["file"].as_str().unwrap_or("").to_string(), t.into(), false, false));
+                    }
+                }
+                if let Some(fs) = m["frames"].as_array() {
+                    for f in fs {
+                        let seamless = f["seamless"].as_bool().unwrap_or(false);
+                        let deco = f["role"].as_str().map_or(false, |r| r == "decoration" || r == "icon") || kind == "ui_kit" || kind == "icons";
+                        let t = if seamless { if kind == "platformer_autotile" { "" } else { "xy" } } else { "" };
+                        let pad = f["role"].as_str().map_or(true, |r| r != "bar_fill");
+                        items.push((f["file"].as_str().unwrap_or("").to_string(), t.into(), deco, pad));
+                    }
+                }
+                let mut bad = 0;
+                for (f, t, sp, pad) in items {
+                    let c = Canvas::load_png(&dir.join(&f).to_string_lossy())?;
+                    let r = inspect::inspect_game_opts(&c, &f, &t, sp, pad);
+                    if r.verdict != "ok" {
+                        bad += 1;
+                    }
+                    reports.push(r);
+                }
+                if json {
+                    println!("{}", serde_json::to_string_pretty(&reports).unwrap());
+                } else {
+                    for r in &reports {
+                        println!("{:<34} {:<8} {}", r.file, r.verdict, r.issues.join("; "));
+                    }
+                    println!("{} assets checked, {} need review", reports.len(), bad);
+                }
+                return Ok(ExitCode::SUCCESS);
+            }
             let c = Canvas::load_png(&image)?;
             let st = inspect::inspect(&c);
+            let game = if tile.is_some() || sprite { Some(inspect::inspect_game(&c, &image, tile.as_deref().unwrap_or(""), sprite)) } else { None };
             if json {
-                println!("{}", serde_json::to_string_pretty(&st).unwrap());
+                let mut v = serde_json::to_value(&st).unwrap();
+                if let Some(g) = &game {
+                    v["game"] = serde_json::to_value(g).unwrap();
+                }
+                println!("{}", serde_json::to_string_pretty(&v).unwrap());
             } else {
                 println!("{}x{}  verdict: {}", st.width, st.height, st.verdict);
                 println!("mean luma {:.2}  contrast {:.2}  colourfulness {:.2}  edge density {:.3}  clipped {:.1}%", st.mean_luma, st.contrast, st.colorfulness, st.edge_density, st.clipped_fraction * 100.0);
                 for i in st.issues {
                     println!("issue: {}", i);
+                }
+                if let Some(g) = game {
+                    println!("game check ({}): {}", g.check, g.verdict);
+                    if let Some(s) = g.seam_x { println!("  seam x {:.2} (1 = invisible, >2.5 visible)", s); }
+                    if let Some(s) = g.seam_y { println!("  seam y {:.2}", s); }
+                    if let Some(p) = g.padding_px { println!("  transparent padding {} px", p); }
+                    if let Some(c) = g.silhouette_contrast { println!("  silhouette contrast {:.2}  fragments {}", c, g.fragments.unwrap_or(0)); }
+                    for i in g.issues { println!("issue: {}", i); }
                 }
             }
         }

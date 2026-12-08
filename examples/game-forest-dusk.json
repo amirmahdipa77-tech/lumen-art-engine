@@ -1,0 +1,248 @@
+{
+ "lumen": 1,
+ "name": "game-forest-dusk",
+ "description": "Example: parallax-forest re-lit for golden dusk (same layers, different light + colours)",
+ "tags": [
+  "game",
+  "parallax",
+  "background",
+  "forest",
+  "seamless",
+  "side-scroller",
+  "2d",
+  "lighting"
+ ],
+ "palette": "retro-game",
+ "palettes": [
+  "retro-game"
+ ],
+ "size": "fhd",
+ "seed": 7,
+ "light": {
+  "angle": 160,
+  "elevation": 25,
+  "color": "#ffb36b",
+  "intensity": 1.1,
+  "ambient": "#8a7fd0",
+  "ambient_strength": 0.35,
+  "bounce": "#b9c46a",
+  "bounce_strength": 0.14,
+  "rim": 0.6,
+  "shadow": 0.55,
+  "shadow_color": "#2a1840",
+  "ao": 0.65
+ },
+ "layers": [
+  {
+   "type": "sky",
+   "id": "sky",
+   "stops": [
+    [
+     0,
+     "#2b2f6b"
+    ],
+    [
+     0.5,
+     "#8b5fa0"
+    ],
+    [
+     0.78,
+     "#f0a070"
+    ],
+    [
+     1,
+     "#ffd59a"
+    ]
+   ]
+  },
+  {
+   "type": "sun",
+   "id": "sun",
+   "x": 0.1,
+   "y": 0.55,
+   "radius": 0.045,
+   "color": "#fff0c0",
+   "glow": 6,
+   "glow_strength": 0.55,
+   "glow_color": "#ffb070"
+  },
+  {
+   "type": "scenery",
+   "id": "clouds",
+   "element": "clouds",
+   "y": 0.3,
+   "height": 0.09,
+   "depth": 0.9,
+   "haze": 0.15,
+   "haze_color": "#e0a0a0",
+   "foliage": "#ffd2b0",
+   "foliage_dark": "#8a6aa8",
+   "density": 0.55,
+   "focus": 0.1,
+   "seed": 6
+  },
+  {
+   "type": "scenery",
+   "id": "mountains",
+   "element": "mountains",
+   "y": 0.66,
+   "height": 0.36,
+   "depth": 0.95,
+   "rock": "#5a4a8a",
+   "haze_color": "#d89aa0",
+   "haze": 0.16,
+   "snow": 0.32,
+   "mist": 0.4,
+   "seed": 1,
+   "focus": 0.55
+  },
+  {
+   "type": "scenery",
+   "id": "treeline",
+   "element": "treeline",
+   "y": 0.72,
+   "height": 0.13,
+   "depth": 0.8,
+   "foliage": "#5e9a78",
+   "foliage_dark": "#3a6e6a",
+   "haze_color": "#c890a0",
+   "haze": 0.4,
+   "mist": 0.35,
+   "conifers": 0.5,
+   "density": 0.7,
+   "seed": 2
+  },
+  {
+   "type": "scenery",
+   "id": "trees",
+   "element": "trees",
+   "y": 0.79,
+   "height": 0.4,
+   "depth": 0.4,
+   "foliage": "#62a845",
+   "foliage_dark": "#1f5a4c",
+   "trunk": "#6e5040",
+   "grass": "#78b84a",
+   "ground": "#5d4636",
+   "haze_color": "#b088a0",
+   "haze": 0.1,
+   "density": 0.75,
+   "conifers": 0.3,
+   "focus": 0.42,
+   "seed": 3
+  },
+  {
+   "type": "light_shafts",
+   "id": "shafts",
+   "strength": 0.6,
+   "color": "#fff1c9",
+   "length": 0.55,
+   "threshold": 0.6,
+   "beams": 0.75,
+   "span": [
+    0.42,
+    0.97
+   ]
+  },
+  {
+   "type": "scenery",
+   "id": "ground",
+   "element": "ground",
+   "y": 0.895,
+   "height": 0.26,
+   "depth": 0.0,
+   "haze": 0.0,
+   "foliage": "#5aa43c",
+   "foliage_dark": "#1c4f3f",
+   "grass": "#6fbb45",
+   "ground": "#6b4a34",
+   "rock": "#9a9a92",
+   "accent": "#ffcf5a",
+   "water": 0.16,
+   "water_color": "#2b6e8a",
+   "haze_color": "#e0a0a0",
+   "density": 0.6,
+   "focus": 0.3,
+   "seed": 4
+  },
+  {
+   "type": "scenery",
+   "id": "foreground",
+   "element": "foreground",
+   "height": 0.24,
+   "depth": 0.0,
+   "haze": 0.0,
+   "foliage": "#2f5d3a",
+   "foliage_dark": "#10261f",
+   "blur": 7,
+   "density": 0.42,
+   "focus": 0.42,
+   "seed": 5
+  }
+ ],
+ "outputs": [
+  {
+   "name": "1_sky",
+   "layers": [
+    "sky",
+    "sun",
+    "clouds"
+   ],
+   "parallax": 0.0
+  },
+  {
+   "name": "2_mountains",
+   "layers": [
+    "mountains"
+   ],
+   "transparent": true,
+   "parallax": 0.1
+  },
+  {
+   "name": "3_treeline",
+   "layers": [
+    "treeline"
+   ],
+   "transparent": true,
+   "parallax": 0.25
+  },
+  {
+   "name": "4_trees",
+   "layers": [
+    "trees"
+   ],
+   "transparent": true,
+   "parallax": 0.5
+  },
+  {
+   "name": "5_light",
+   "layers": [
+    "shafts"
+   ],
+   "transparent": true,
+   "parallax": 0.5
+  },
+  {
+   "name": "6_ground",
+   "layers": [
+    "ground"
+   ],
+   "transparent": true,
+   "parallax": 1.0
+  },
+  {
+   "name": "7_foreground",
+   "layers": [
+    "foreground"
+   ],
+   "transparent": true,
+   "parallax": 1.4
+  }
+ ],
+ "post": {
+  "vignette": 0.0,
+  "grain": 0.0,
+  "tonemap": "none",
+  "bloom": 0.0
+ }
+}

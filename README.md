@@ -25,14 +25,17 @@ Every image below is produced by one command (`lumen preset render <name>`), str
 | <img src="gallery/ocean-dusk.jpg" alt="ocean dusk"> **ocean-dusk** | <img src="gallery/paper-dunes.jpg" alt="paper dunes"> **paper-dunes** |
 | <img src="gallery/misty-forest.jpg" alt="misty forest"> **misty-forest** | <img src="gallery/bauhaus-sun.jpg" alt="bauhaus"> **bauhaus-sun** |
 
-**2D game art**
+**2D game art** — lit, coherent sets with one light; every asset exported as transparent PNGs + atlas + JSON metadata
+
+<img src="gallery/parallax-forest.jpg" width="100%" alt="parallax forest"> **parallax-forest** · 6 seamless parallax layers + light-shaft overlay: lit mountains, layered foliage with lit/shadow sides, cast shadows, contact occlusion, pond with reflections, depth-of-field foreground
+
+<img src="gallery/parallax-crystal-cave.jpg" width="100%" alt="crystal cave"> **parallax-crystal-cave** · dark biome: emissive crystals and mushrooms that bloom and light the rock around them, drifting spores
 
 | | |
 |---|---|
-| <img src="gallery/parallax-forest.jpg" alt="parallax forest"> **parallax-forest** (composite) | <img src="gallery/parallax-layers.jpg" alt="parallax layers"> the 4 seamless layers it exports |
-| <img src="gallery/tileset.jpg" alt="tileset"> **tileset** · 8 seamless 256 px tiles | <img src="gallery/ui-kit.jpg" alt="ui kit"> **ui-kit** · transparent PNG |
-
-<img src="gallery/rpg-icons.jpg" width="100%" alt="rpg icons"> **rpg-icons** · gem, potion, coin, sword, chest (transparent PNGs)
+| <img src="gallery/platformer-level.jpg" alt="platformer level"> **platformer-tileset** · a level built only from its 21 autotiles + decorations | <img src="gallery/platformer-tileset.jpg" alt="platformer atlas"> the atlas: 9-slice, inner corners, platforms, centre variants, decorations |
+| <img src="gallery/rpg-icons.jpg" alt="rpg icons"> **rpg-icons** · 12 icons, one light, specular, rim light, outline, drop shadow | <img src="gallery/ui-kit.jpg" alt="ui kit"> **ui-kit** · 9-slice panels, buttons in 3 states, bars, slots, toggles |
+| <img src="gallery/tileset.jpg" alt="top-down tiles"> **tileset** · top-down, 8 materials × 3 seamless variants (shown mixed 3×3) | <img src="gallery/parallax-layers.jpg" alt="parallax layers"> the separate parallax layers of `parallax-forest` |
 
 ## What it is
 
@@ -41,7 +44,7 @@ Lumen turns a small **declarative JSON scene** (or a named preset) into a finish
 - **Meaningful, never random** — every layer is a recognisable thing (mountains, water, aurora, forest, planet, clouds…), noise is always masked and purposeful.
 - **Clean by construction** — curated palettes with 15 semantic roles, OKLab gradients, exact-area AA, blue-noise star fields, dithered 8-bit output (no banding), restraint limits and a validator with actionable messages.
 - **2D and 3D** — semantic 2D layers + vector shapes, and a CPU path tracer (BVH, glass/metal/plastic, area lights, sky + sun, DOF, fog, ACES, edge-aware denoiser) that composites with 2D layers.
-- **Game assets** — seamless tiles, parallax layer sets, item icons and UI kits on transparency, with automatic per-asset exports.
+- **Pro 2D game assets** — a shared 2D lighting model (form shading with rim light and terminator, soft cast shadows, contact occlusion, bevel normals, god rays, atmospheric perspective, bloom on emissives) drives lit parallax environments, autotile platformer terrain, top-down tiles with variants, item icons and 9-slice UI kits. Each set exports per-asset PNGs, an atlas and JSON (frames, 9-slice margins, tile size, parallax factors), and `lumen inspect out.json` checks seams, padding and silhouette readability.
 - **Fast** — rayon-parallel; 2D wallpapers render at 4K in seconds on 2 cores; 3D at 1080p in 15–60 s.
 - **Works everywhere** — static Linux binaries, macOS, Windows; build from source; or a pure-Python renderer (numpy + Pillow) for sandboxes without Rust.
 
@@ -83,7 +86,7 @@ Load **[`SKILL.md`](SKILL.md)**. It contains the fallback chain with exact comma
 | `lumen preset list [--json]` · `preset render <name> …` · `preset show <name>` | built-in presets |
 | `lumen palette list [--json]` · `palette show <name>` | 16 curated palettes |
 | `lumen check <scene.json>` | validate (exit 1 on errors) |
-| `lumen inspect <image.png> [--json]` | objective quality report |
+| `lumen inspect <image.png> [--json] [--tile x\|xy] [--sprite]` · `inspect out.json` | quality report; game checks: seams, padding, silhouettes (pass a render's `.json` to check every asset) |
 | `lumen schema` | JSON Schema of the scene format (generated from the engine) |
 | `lumen sizes` | `phone`, `phone-hd`, `android`, `tablet`, `fhd`, `desktop`, `4k`, `ultrawide`, `square`, `preview`… |
 
@@ -102,7 +105,7 @@ Load **[`SKILL.md`](SKILL.md)**. It contains the fallback chain with exact comma
 }
 ```
 
-Layer types: `fill sky glow sun stars ridge water clouds aurora fog grid planet nebula forest shapes tileset render3d`. Colours are palette roles (`@sky_top`, `@mid`, `@accent`…), hex, `mix(a,b,t)` or `shade(a,k)`. Full reference: [`SKILL.md`](SKILL.md) and `lumen schema` ([`schema.json`](schema.json)).
+Layer types: `fill sky glow sun stars ridge water clouds aurora fog grid planet nebula forest shapes tileset render3d`, and for game art `scenery light_shafts terrain_tiles topdown_tiles icons ui_kit` (with a top-level `light`). Colours are palette roles (`@sky_top`, `@mid`, `@accent`…), hex, `mix(a,b,t)` or `shade(a,k)`. Full reference: [`SKILL.md`](SKILL.md) and `lumen schema` ([`schema.json`](schema.json)).
 
 ## Repository layout
 
@@ -110,12 +113,15 @@ Layer types: `fill sky glow sun stars ridge water clouds aurora fog grid planet 
 crates/lumen-core   engine: colour/OKLab, palettes, noise, canvas & blending, AA rasteriser,
                     semantic 2D layers, vector shapes, seamless tiles, path tracer (BVH, PBR,
                     denoiser), post-processing, validator, quality inspector
+  src/game/         2D lighting model, parallax environments, autotile terrain, top-down
+                    tiles, lit SDF parts (icons, UI), sprite sheets + metadata
 crates/lumen-cli    the `lumen` command
 presets/            built-in scenes (embedded in the binary, shared with the Python renderer)
 palettes/           curated palettes (15 roles each)
 python/lumen_py     pure-Python reference renderer (numpy + Pillow)
 examples/           hand-written scene files
-tools/gen_presets.py  source of the presets (geometry for icons/UI is computed here)
+tools/gen_presets.py  source of the wallpaper presets (game presets are hand-written JSON)
+tools/make_gallery.py renders the game-art gallery with a lumen binary
 gallery/            renders shown above
 SKILL.md            the AI skill
 ```
@@ -129,6 +135,8 @@ Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds `lumen` fo
 - CPU only; very large 3D renders (4K, high spp) take minutes.
 - The Python renderer's 3D is a simplified ray-marcher (no global illumination; procedural meshes approximated) and renders 3D at ≤960 px internally.
 - No text rendering by design.
+- Game layers (`scenery`, `light_shafts`, `terrain_tiles`) are Rust-only; the Python renderer covers `topdown_tiles`, `icons` and `ui_kit` (see SKILL.md). Use the prebuilt binary for the parallax and platformer presets.
+- Game art is stylised (painterly-clean vector look), not pixel art; character sprites/animation are not included yet.
 
 ---
 
@@ -170,7 +178,16 @@ cd python && python -m lumen_py preset render misty-forest -o forest.png
 ### پریست‌ها
 
 والپیپرها: غروب دریاچه و کوه‌های لوپلی، سینت‌ویو، شفق قطبی بر قله‌های برفی، سیارهٔ حلقه‌دار و سحابی، تپه‌های شنی کاغذی، اقیانوس در غروب، جنگل مه‌آلود، ترکیب هندسی باهاوس، مجسمهٔ شیشه و کروم (سه‌بعدی)، جزیرهٔ معلق (سه‌بعدی)، اتاق ایزومتریک (سه‌بعدی).
-دارایی‌های بازی: پس‌زمینهٔ پارالاکس چهارلایه، تایل‌ست بدون درز، آیکون‌های RPG، کیت رابط کاربری.
+دارایی‌های بازی (نسخهٔ ۰٫۲): یک سیستم نورپردازی دوبعدی مشترک (سایه‌روشن حجمی با نور لبه و خط مرز سایه، سایهٔ افکندهٔ نرم روی زمین، انسداد محیطی در محل تماس، نرمال‌های اریب، پرتوهای نور خدایی، پرسپکتیو جوّی و درخشش اجسام نورانی) که این مجموعه‌ها را می‌سازد:
+
+- **parallax-forest**: شش لایهٔ پارالاکسِ بدون درز (آسمان، کوه‌های نورپردازی‌شده، جنگل دور، درختان با شاخ‌وبرگ لایه‌لایه، زمین نزدیک با سنگ و برکه و انعکاس، پیش‌زمینهٔ محو) به‌اضافهٔ لایهٔ پرتو نور
+- **parallax-crystal-cave**: بیوم تاریک غار با کریستال‌ها و قارچ‌های درخشان که سنگ‌های اطراف را روشن می‌کنند
+- **platformer-tileset**: ۲۱ تایل خودکار (۹-تکه، گوشه‌های داخلی، سکوهای شناور، تنوع مرکزی) + تزئینات + پیش‌نمایش مرحله
+- **tileset**: تایل‌های بالا-به-پایین، ۸ جنس × ۳ تنوع بدون درز
+- **rpg-icons**: ۱۲ آیکون با نور یکسان از بالا-چپ، براقیت، نور لبه، خط دور و سایه
+- **ui-kit**: پنل‌ها و دکمه‌ها (عادی/هاور/فشرده)، نوارها، اسلات‌ها، آمادهٔ ۹-تکه
+
+هر مجموعه فایل PNG شفاف برای هر دارایی، اطلس/تصویر ترکیبی و فایل JSON (فریم‌ها، حاشیه‌های ۹-تکه، اندازهٔ تایل، ضریب پارالاکس) خروجی می‌دهد و `lumen inspect out.json` درز، حاشیهٔ شفاف و خوانایی سیلوئت را بررسی می‌کند. در تصاویر هیچ متنی رندر نمی‌شود.
 
 برای عامل‌های هوش مصنوعی، فایل **SKILL.md** را بارگذاری کنید؛ شامل جدول انتخاب پریست بر اساس درخواست کاربر، راهنمای نوشتن صحنه، قوانین طراحی و چک‌لیست کیفیت است.
 

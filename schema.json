@@ -1166,6 +1166,517 @@
           },
           {
             "properties": {
+              "accent": {
+                "default": "#ffd36b",
+                "type": "string"
+              },
+              "blend": {
+                "default": "normal",
+                "enum": [
+                  "normal",
+                  "add",
+                  "screen",
+                  "multiply",
+                  "overlay",
+                  "soft_light"
+                ]
+              },
+              "blur": {
+                "default": 0.0,
+                "type": "number"
+              },
+              "conifers": {
+                "default": 0.25,
+                "type": "number"
+              },
+              "density": {
+                "default": 0.6000000238418579,
+                "type": "number"
+              },
+              "depth": {
+                "default": 0.5,
+                "type": "number"
+              },
+              "element": {
+                "default": "trees",
+                "type": "string"
+              },
+              "emissive": {
+                "default": "#6ff3ff",
+                "type": "string"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "focus": {
+                "default": 0.5,
+                "type": "number"
+              },
+              "foliage": {
+                "default": "#5fa83f",
+                "type": "string"
+              },
+              "foliage_dark": {
+                "default": "#1f5a4a",
+                "type": "string"
+              },
+              "glow": {
+                "default": 0.800000011920929,
+                "type": "number"
+              },
+              "grass": {
+                "default": "#7cc24a",
+                "type": "string"
+              },
+              "ground": {
+                "default": "#6b4a33",
+                "type": "string"
+              },
+              "haze": {
+                "default": -1.0,
+                "type": "number"
+              },
+              "haze_color": {
+                "default": "#bfe0ee",
+                "type": "string"
+              },
+              "height": {
+                "default": 0.30000001192092896,
+                "type": "number"
+              },
+              "id": {
+                "type": "string"
+              },
+              "mist": {
+                "default": 0.0,
+                "type": "number"
+              },
+              "opacity": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "rock": {
+                "default": "#8a8f96",
+                "type": "string"
+              },
+              "seed": {
+                "default": 0,
+                "type": "integer"
+              },
+              "snow": {
+                "default": 0.0,
+                "type": "number"
+              },
+              "tile": {
+                "default": true,
+                "type": "boolean"
+              },
+              "trunk": {
+                "default": "#6b4a35",
+                "type": "string"
+              },
+              "type": {
+                "const": "scenery"
+              },
+              "water": {
+                "default": 0.0,
+                "type": "number"
+              },
+              "water_color": {
+                "default": "#2f6f8f",
+                "type": "string"
+              },
+              "y": {
+                "default": 0.800000011920929,
+                "type": "number"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "scenery",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "beams": {
+                "default": 0.699999988079071,
+                "type": "number"
+              },
+              "blend": {
+                "default": "normal",
+                "enum": [
+                  "normal",
+                  "add",
+                  "screen",
+                  "multiply",
+                  "overlay",
+                  "soft_light"
+                ]
+              },
+              "color": {
+                "default": "#fff0c8",
+                "type": "string"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string"
+              },
+              "length": {
+                "default": 0.44999998807907104,
+                "type": "number"
+              },
+              "opacity": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "seed": {
+                "default": 0,
+                "type": "integer"
+              },
+              "span": {
+                "default": [
+                  0.10000000149011612,
+                  0.949999988079071
+                ],
+                "type": "array"
+              },
+              "strength": {
+                "default": 0.550000011920929,
+                "type": "number"
+              },
+              "threshold": {
+                "default": 0.44999998807907104,
+                "type": "number"
+              },
+              "tile": {
+                "default": true,
+                "type": "boolean"
+              },
+              "type": {
+                "const": "light_shafts"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "light_shafts",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "accent": {
+                "default": "#ffcf5a",
+                "type": "string"
+              },
+              "blend": {
+                "default": "normal",
+                "enum": [
+                  "normal",
+                  "add",
+                  "screen",
+                  "multiply",
+                  "overlay",
+                  "soft_light"
+                ]
+              },
+              "decorations": {
+                "default": true,
+                "type": "boolean"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "foliage": {
+                "default": "#5aa63e",
+                "type": "string"
+              },
+              "foliage_dark": {
+                "default": "#1d5240",
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "material": {
+                "default": "grass",
+                "type": "string"
+              },
+              "opacity": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "preview": {
+                "default": true,
+                "type": "boolean"
+              },
+              "rock": {
+                "default": "#8f8a86",
+                "type": "string"
+              },
+              "seed": {
+                "default": 0,
+                "type": "integer"
+              },
+              "sky_bottom": {
+                "default": "#dff1f2",
+                "type": "string"
+              },
+              "sky_top": {
+                "default": "#5aa6e6",
+                "type": "string"
+              },
+              "soil": {
+                "default": "#6e4a33",
+                "type": "string"
+              },
+              "tile": {
+                "default": 128,
+                "type": "integer"
+              },
+              "top": {
+                "default": "#74bd45",
+                "type": "string"
+              },
+              "type": {
+                "const": "terrain_tiles"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "terrain_tiles",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "blend": {
+                "default": "normal",
+                "enum": [
+                  "normal",
+                  "add",
+                  "screen",
+                  "multiply",
+                  "overlay",
+                  "soft_light"
+                ]
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string"
+              },
+              "kinds": {
+                "default": [
+                  "grass",
+                  "dirt",
+                  "cobble",
+                  "water",
+                  "sand",
+                  "brick",
+                  "planks",
+                  "lava"
+                ],
+                "type": "array"
+              },
+              "opacity": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "preview": {
+                "default": true,
+                "type": "boolean"
+              },
+              "seed": {
+                "default": 0,
+                "type": "integer"
+              },
+              "tile": {
+                "default": 128,
+                "type": "integer"
+              },
+              "type": {
+                "const": "topdown_tiles"
+              },
+              "variants": {
+                "default": 3,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "topdown_tiles",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "blend": {
+                "default": "normal",
+                "enum": [
+                  "normal",
+                  "add",
+                  "screen",
+                  "multiply",
+                  "overlay",
+                  "soft_light"
+                ]
+              },
+              "cell": {
+                "default": 256,
+                "type": "integer"
+              },
+              "columns": {
+                "default": 4,
+                "type": "integer"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string"
+              },
+              "items": {
+                "default": [
+                  "gem",
+                  "potion_red",
+                  "potion_blue",
+                  "coin",
+                  "sword",
+                  "shield",
+                  "bow",
+                  "scroll",
+                  "key",
+                  "chest",
+                  "heart",
+                  "mushroom"
+                ],
+                "type": "array"
+              },
+              "opacity": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "outline": {
+                "default": 5.0,
+                "type": "number"
+              },
+              "outline_color": {
+                "default": "#1a1426",
+                "type": "string"
+              },
+              "rim": {
+                "default": 0.5,
+                "type": "number"
+              },
+              "rim_color": {
+                "default": "#9fd8ff",
+                "type": "string"
+              },
+              "seed": {
+                "default": 0,
+                "type": "integer"
+              },
+              "shadow": {
+                "default": 0.44999998807907104,
+                "type": "number"
+              },
+              "type": {
+                "const": "icons"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "icons",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "blend": {
+                "default": "normal",
+                "enum": [
+                  "normal",
+                  "add",
+                  "screen",
+                  "multiply",
+                  "overlay",
+                  "soft_light"
+                ]
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "health": {
+                "default": "#e5394f",
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "mana": {
+                "default": "#3d86ff",
+                "type": "string"
+              },
+              "opacity": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "panel": {
+                "default": "#2b3350",
+                "type": "string"
+              },
+              "primary": {
+                "default": "#3f8cff",
+                "type": "string"
+              },
+              "scale": {
+                "default": 1.0,
+                "type": "number"
+              },
+              "secondary": {
+                "default": "#3fbf6a",
+                "type": "string"
+              },
+              "seed": {
+                "default": 0,
+                "type": "integer"
+              },
+              "stamina": {
+                "default": "#f2b632",
+                "type": "string"
+              },
+              "trim": {
+                "default": "#d9a441",
+                "type": "string"
+              },
+              "type": {
+                "const": "ui_kit"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "ui_kit",
+            "type": "object"
+          },
+          {
+            "properties": {
               "blend": {
                 "default": "normal",
                 "enum": [

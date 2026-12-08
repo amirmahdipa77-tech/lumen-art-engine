@@ -259,6 +259,25 @@ impl Crown {
             let py = cc[1] - cr[1] * rng.range(0.4, 0.65);
             cl.push(Cluster { c: [px, py], r: cr[0].min(cr[1]) * rng.range(0.28, 0.4), lobes: (7 + rng.int(4)) as f32, phase: rng.range(0.0, 6.28) });
         }
+        // bridge clumps keep secondary masses attached to the main one
+        for (mc, mr) in masses.iter().skip(1) {
+            let bx = (mc[0] + cc[0]) * 0.5;
+            let by = (mc[1] + cc[1]) * 0.5;
+            cl.push(Cluster { c: [bx, by], r: mr[0].min(mr[1]) * 0.75, lobes: 8.0, phase: rng.range(0.0, 6.28) });
+        }
+        // bushes (no trunk) sit on the ground: lowest clump touches the base line
+        if trunk_frac <= 0.05 {
+            let bottom = cl.iter().map(|c| c.c[1] + c.r * 0.85).fold(f32::MIN, f32::max);
+            let dy = base - bottom;
+            for c in cl.iter_mut() {
+                c.c[1] += dy;
+            }
+            // and widen the footing with two low clumps
+            for sgn in [-1.0f32, 1.0] {
+                let r = cr[0].min(cr[1]) * 0.5;
+                cl.insert(0, Cluster { c: [cc[0] + sgn * cr[0] * 0.45, base - r * 0.8], r, lobes: 8.0, phase: rng.range(0.0, 6.28) });
+            }
+        }
         // paint order: lower & shadow-side first, upper/lit side last
         cl.sort_by(|a, b| {
             let ka = a.c[1] * 1.0 - (a.c[0] - cc[0]) * lit.l2[0] * 0.6;
@@ -2075,7 +2094,11 @@ pub fn mushroom(x: f32, base: f32, h: f32, r: f32, cap: Rgb, stem: Rgb, glow: Op
 
 /// Soft cast shadow + contact occlusion for one footprint, as a dark semi-transparent canvas.
 pub fn contact_shadow(f: Foot, w: usize, h: usize, lit: &Lit, u: f32) -> Canvas {
-    let env = Env { w: w as f32, h: h as f32, u, lit: *lit, seed: 0, tile: false };
+    // sprites carry a compact shadow (the long cast shadow belongs to the level, not the sprite)
+    let mut l2 = *lit;
+    l2.shadow_len = lit.shadow_len.min(0.5);
+    let env = Env { w: w as f32, h: h as f32, u, lit: l2, seed: 0, tile: false };
+    let f = Foot { h: f.h.min(f.w * 1.2), ..f };
     let m = shadow_mask(&env, &[f], w, h);
     let mut out = Canvas::new(w, h);
     let c = lit.shadow_color.scale(0.6);

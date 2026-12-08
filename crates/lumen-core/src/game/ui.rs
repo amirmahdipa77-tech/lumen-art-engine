@@ -142,7 +142,7 @@ pub fn render(l: &UiKit, ctx: &Ctx) -> Result<SheetOut, String> {
             Part::new(rrect(6.0, 6.0, w - 6.0, h - 6.0, 20.0), trim).metal().profile(Profile::Bevel, 6.0).spec(0.8, 30.0),
             Part::new(rrect(14.0, 14.0, w - 14.0, h - 14.0, 13.0), Rgb::new(0.03, 0.035, 0.06)).profile(Profile::Inset, 6.0).deco(),
         ];
-        add("bar_frame", 0, 580, 420, 56, Some([30, 0, 30, 0]), "bar", v, true);
+        add("bar_frame", 0, 580, 420, 56, Some([30, 0, 30, 0]), "bar", v, false);
         for (i, (fname, fc)) in fills.iter().enumerate() {
             let (fw, fh) = (392.0, 28.0);
             let fc = *fc;
@@ -218,10 +218,10 @@ pub fn render(l: &UiKit, ctx: &Ctx) -> Result<SheetOut, String> {
         let (w, h) = (360.0, 24.0);
         let v = vec![
             Part::new(rrect(20.0, 10.0, w - 20.0, 14.0, 2.0), trim).metal().profile(Profile::Cylinder(0.0), 2.0),
-            Part::new(Box::new(move |x, y| (x - 12.0).abs() + (y - 12.0).abs() - 9.0), lighten(trim, 0.1)).metal().profile(Profile::Bevel, 4.0),
-            Part::new(Box::new(move |x, y| (x - (w - 12.0)).abs() + (y - 12.0).abs() - 9.0), lighten(trim, 0.1)).metal().profile(Profile::Bevel, 4.0),
+            Part::new(Box::new(move |x, y| ((x - 15.0).abs() + (y - 12.0).abs() - 6.5) * 0.7071), lighten(trim, 0.1)).metal().profile(Profile::Bevel, 4.0),
+            Part::new(Box::new(move |x, y| ((x - (w - 15.0)).abs() + (y - 12.0).abs() - 6.5) * 0.7071), lighten(trim, 0.1)).metal().profile(Profile::Bevel, 4.0),
         ];
-        add("divider", 440, 740, 360, 24, Some([28, 0, 28, 0]), "divider", v, true);
+        add("divider", 440, 740, 360, 24, Some([28, 0, 28, 0]), "divider", v, false);
     }
     // --- header ribbon / title plate (9-slice)
     {
@@ -239,20 +239,29 @@ pub fn render(l: &UiKit, ctx: &Ctx) -> Result<SheetOut, String> {
     let mut img = Canvas::new(aw, ah);
     let mut frames = vec![];
     for (i, it) in items.iter_mut().enumerate() {
+        let m = if it.role == "bar_fill" || it.role == "divider" || it.role == "bar" { 0.0 } else { 6.0 };
         let (w, h) = ((it.w as f32 * k).round() as usize, (it.h as f32 * k).round() as usize);
         let st = parts::Style { outline: 2.5 * k, shadow: if it.shadow { 0.4 } else { 0.0 }, shadow_offset: 4.0 * k, shadow_blur: 4.0 * k, rim: 0.3, ..Default::default() };
         let mut ps = std::mem::take(&mut it.parts);
         for p in ps.iter_mut() {
             let sd = std::mem::replace(&mut p.sd, Box::new(|_, _| 0.0));
-            p.sd = place(sd, k, 0.0, 0.0);
-            p.bevel *= k;
+            // shrink the design into the frame so outline + shadow keep transparent padding
+            let fx = (it.w as f32 - 2.0 * m) / it.w as f32;
+            let fy = (it.h as f32 - 2.0 * m) / it.h as f32;
+            let f = fx.min(fy);
+            let ox = (m + it.w as f32 * (fx - f) * 0.5) * k;
+            let oy = (m + it.h as f32 * (fy - f) * 0.5) * k;
+            p.sd = place(sd, k * f, ox, oy);
+            p.bevel *= k * f;
         }
         let c = parts::render(&ps, w, h, &lit, &st, ctx.seed(l.seed, i as u32));
         let (x, y) = ((it.x as f32 * k).round() as usize, (it.y as f32 * k).round() as usize);
         blit(&mut img, &c, x as isize, y as isize);
         let mut f = Frame::new(&it.name, x, y, w, h).role(&it.role);
         if let Some(n) = it.nine {
-            f = f.nine([(n[0] as f32 * k).round() as usize, (n[1] as f32 * k).round() as usize, (n[2] as f32 * k).round() as usize, (n[3] as f32 * k).round() as usize]);
+            let sc = (1.0 - 2.0 * m / it.w.min(it.h) as f32).min(1.0);
+            let mm = |v: usize| -> usize { if v == 0 { 0 } else { ((v as f32 * sc + m) * k).round() as usize } };
+            f = f.nine([mm(n[0]), mm(n[1]), mm(n[2]), mm(n[3])]);
         }
         frames.push(f);
     }

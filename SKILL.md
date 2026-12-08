@@ -1,14 +1,14 @@
 ---
 name: lumen-art
-description: Create meaningful, clean, high-end wallpapers (2D illustration and path-traced 3D) and 2D game art (seamless tiles, item icons, parallax backgrounds, UI kits) with the Lumen engine. Use whenever a user asks for a wallpaper, background, desktop/phone art, a scenic or abstract image made with code, or game assets. Works for any AI with a code sandbox: prebuilt binary → build from source → pure-Python fallback → hand-written code.
-version: 0.1.0
+description: Create meaningful, clean, high-end wallpapers (2D illustration and path-traced 3D) and pro-quality 2D game art (lit parallax environments, autotile terrain, seamless top-down tiles, item icons, 9-slice UI kits, all exported as PNG + atlas + JSON) with the Lumen engine. Use whenever a user asks for a wallpaper, background, desktop/phone art, a scenic or abstract image made with code, or game assets. Works for any AI with a code sandbox: prebuilt binary → build from source → pure-Python fallback → hand-written code.
+version: 0.2.0
 author: AmPa Studio
 license: MIT
 ---
 
 # Lumen Art Skill
 
-> **خلاصهٔ فارسی:** این مهارت به هر هوش مصنوعیِ دارای سندباکس کمک می‌کند والپیپرهای دوبعدی و سه‌بعدیِ تمیز، معنادار و باکیفیت و همچنین دارایی‌های بازی دوبعدی (تایل، آیکون، پس‌زمینهٔ پارالاکس، رابط کاربری) بسازد. ترتیب کار: (۱) باینری آمادهٔ `lumen` را از Releases بگیر، (۲) اگر نشد با `cargo build --release` بساز، (۳) اگر Rust در دسترس نبود از رندرر پایتونی `lumen_py` (فقط numpy و Pillow) استفاده کن، (۴) و اگر هیچ‌کدام نشد طبق بخش «کد خودت را بنویس» همین تکنیک‌ها را پیاده کن. همیشه از یک پریست شروع کن، فقط پارامترهای امن (پالت، seed، اندازه، حال‌وهوا) را تغییر بده، با `lumen check` اعتبارسنجی کن، تصویر را با `lumen inspect` و چشم خودت بررسی کن و بعد ارسال کن. هرگز تصویر شلوغ، نویز تصادفی، خط‌خطی، یا تصویر خالی تحویل نده.
+> **خلاصهٔ فارسی:** این مهارت به هر هوش مصنوعیِ دارای سندباکس کمک می‌کند والپیپرهای دوبعدی و سه‌بعدیِ تمیز، معنادار و باکیفیت و همچنین دارایی‌های بازی دوبعدی (تایل، آیکون، پس‌زمینهٔ پارالاکس، رابط کاربری) بسازد. ترتیب کار: (۱) باینری آمادهٔ `lumen` را از Releases بگیر، (۲) اگر نشد با `cargo build --release` بساز، (۳) اگر Rust در دسترس نبود از رندرر پایتونی `lumen_py` (فقط numpy و Pillow) استفاده کن، (۴) و اگر هیچ‌کدام نشد طبق بخش «کد خودت را بنویس» همین تکنیک‌ها را پیاده کن. همیشه از یک پریست شروع کن، فقط پارامترهای امن (پالت، seed، اندازه، حال‌وهوا) را تغییر بده، با `lumen check` اعتبارسنجی کن، تصویر را با `lumen inspect` و چشم خودت بررسی کن و بعد ارسال کن. هرگز تصویر شلوغ، نویز تصادفی، خط‌خطی، یا تصویر خالی تحویل نده. برای دارایی‌های بازی (بخش 5b) از پریست‌های parallax-forest، parallax-crystal-cave، platformer-tileset، tileset، rpg-icons و ui-kit استفاده کن؛ هر کدام PNG جداگانه، اطلس و فایل JSON می‌دهند و با `lumen inspect out.json` بررسی می‌شوند.
 
 Lumen renders **declarative JSON scenes**. You describe *what* is in the picture (a sky, a sun, a mountain range, a lake, a 3D still life); the engine handles composition, anti-aliasing, colour harmony, tone mapping and dithering. This is why small models get clean results: pick a preset, change a few safe knobs, render, check.
 
@@ -110,10 +110,12 @@ Map the user's words to a preset, then to a palette from the preset's recommende
 | 3D, glass, chrome, luxury, product-style, abstract render | `glass-sculpture` | sakura-pastel, arctic-glass, desert-gold, midnight-teal | 3D, ~60 s at FHD |
 | fantasy, floating island, game world, whimsical, low-poly 3D | `floating-island` | golden-hour, alpine-morning, sakura-pastel, retro-game | 3D |
 | cozy room, isometric, interior, diorama, bedroom | `iso-room` | sakura-pastel, arctic-glass, forest-mist | 3D |
-| game background, side-scroller, parallax | `parallax-forest` | retro-game, forest-mist, golden-hour, ember-dusk | writes 4 layer PNGs |
-| tiles, tileset, textures, terrain, seamless | `tileset` | — | 8 seamless 256 px tiles + sheet |
-| item icons, RPG items, inventory, loot | `rpg-icons` | — | transparent PNGs: gem, potion, coin, sword, chest |
-| game UI, buttons, HUD, health bar, menu | `ui-kit` | retro-game, neon-synth, midnight-teal | transparent PNG |
+| game background, side-scroller, parallax, forest level, day | `parallax-forest` | (colours are in the preset) | 6 seamless layers + light-shaft overlay + JSON; see 5b |
+| cave, dungeon, night, dark level, crystals, glowing, underground | `parallax-crystal-cave` | (in preset) | 6 seamless layers, emissive crystals that light the rock |
+| platformer tiles, terrain, ground tiles, autotile, 9-slice, Mario-like | `platformer-tileset` | (in preset) | 21 autotiles + 10 decorations + level preview + JSON |
+| tiles, tileset, top-down, RPG map, textures, seamless | `tileset` | (in preset) | 8 materials × 3 variants, 128 px, seamless + preview |
+| item icons, RPG items, inventory, loot, pickups | `rpg-icons` | (in preset) | 12 transparent icons + sheet + JSON |
+| game UI, buttons, HUD, health bar, menu, panel, inventory slots | `ui-kit` | (in preset; recolour via layer fields) | 9-slice panels, buttons ×3 states, bars, slots… + JSON |
 
 Mood → palette shortcuts: warm/romantic → `ember-dusk`, `golden-hour`; calm/cool → `ocean-dusk`, `midnight-teal`; fresh/day → `alpine-morning`; soft/cute → `sakura-pastel`; dramatic/dark → `lava-noir`; clean/bright → `arctic-glass`; minimal/monochrome → `monochrome-ink`; playful game → `retro-game`.
 
@@ -131,7 +133,7 @@ A scene is an object with `layers` painted back-to-front. Positions are fraction
 - `"#rrggbb"` — exact colour.
 - `"mix(@far,@horizon,0.35)"` — perceptual (OKLab) mix; `"shade(@accent,0.8)"` — darker/brighter.
 
-Top level keys: `name, description, tags, size, seed, palette, palettes, transparent, layers, post, outputs`.
+Top level keys: `name, description, tags, size, seed, palette, palettes, transparent, layers, post, outputs, light`. `outputs` items: `{name, layers:[ids], transparent, crop, parallax}`.
 
 ### Layer types
 
@@ -152,7 +154,13 @@ Top level keys: `name, description, tags, size, seed, palette, palettes, transpa
 | `nebula` | localised galactic cloud band with dust | `x y angle width length colors intensity dust` |
 | `forest` | pine/round tree silhouettes on a hill line | `y height density color style tile` |
 | `shapes` | vector graphics (anti-aliased) | `viewbox fit:contain/cover/stretch items shadow glow` |
-| `tileset` | seamless game tiles | `tile columns kinds:[grass,stone,water,sand,dirt,brick,wood,snow,lava]` |
+| `tileset` | legacy flat game tiles (prefer `topdown_tiles`) | `tile columns kinds` |
+| `scenery` | lit side-view environment layer (game parallax) | `element: clouds/mountains/treeline/trees/ground/foreground/cave_back/cave_rocks/cave_ground/cave_ceiling/motes`, `y height depth density focus tile blur haze haze_color mist`, colours `foliage foliage_dark trunk rock ground grass accent emissive water_color`, `glow water snow conifers seed` |
+| `light_shafts` | volumetric god rays through gaps in what is painted so far | `strength color length threshold beams span tile` |
+| `terrain_tiles` | platformer autotile atlas + decorations + level preview | `tile material:grass/snow top soil rock foliage foliage_dark accent decorations preview sky_top sky_bottom` |
+| `topdown_tiles` | top-down seamless tiles, 3 variants each | `tile kinds:[grass,dirt,cobble,water,sand,brick,planks,lava] variants preview` |
+| `icons` | lit item icons (sheet + PNG each) | `cell columns items:[gem,potion_red,potion_blue,coin,sword,shield,bow,scroll,key,chest,heart,mushroom] outline outline_color shadow rim rim_color` |
+| `ui_kit` | 9-slice UI atlas | `panel trim primary secondary health mana stamina scale` |
 | `render3d` | path-traced 3D scene | `camera sky materials objects lights spp bounces transparent fog exposure` |
 
 Every layer also accepts `opacity`, `blend` (`normal add screen multiply overlay soft_light`), `id`, `enabled`.
@@ -208,6 +216,73 @@ More in `examples/`. Always run `lumen check` after editing; it tells you the ex
 
 ---
 
+## 5b. 2D game assets (pro indie quality)
+
+Game presets are full, coherent **sets**: one light, one palette, consistent scale, and every asset exported three ways — individual transparent PNGs, an atlas / composite, and a JSON metadata file (frames, 9-slice margins, tile size, parallax factors, pivots). Never hand-draw game art with `shapes` when one of these fits.
+
+### Which preset for which request
+
+| Request | Preset | You get (with `-o out.png`) |
+|---|---|---|
+| side-scroller / parallax background, forest, day, "like Ori / Rayman" | `parallax-forest` | `out.png` composite preview; `out_1_sky … out_7_foreground.png` layers (sky static, the rest seamless in x); `out_5_light.png` light-shaft overlay; `out.json` with `parallax` factors (0 = static, 1 = moves with camera, >1 = foreground) |
+| dark biome, cave, dungeon, night, glowing crystals, mushrooms | `parallax-crystal-cave` | same structure: back, far, mid, ground, spores, ceiling |
+| platformer terrain / tiles you can build levels with | `platformer-tileset` | `out.png` atlas (8×5 tiles of 128 px); `out_<role>.png` per tile: `tl t t_2 tr l c c_2 c_3 r bl b b_2 br itl itr ibl ibr pl pm pr p1`; decorations `bush_a bush_b rock_a rock_b tuft_a tuft_b flowers mushrooms pebbles tree`; `out_preview.png` (a level built from the tiles); `out.json` with autotile rules and decoration pivots |
+| top-down RPG / strategy tiles | `tileset` | 8 materials × 3 variants (`grass grass_2 grass_3 dirt … lava_3`), all seamless and mutually interchangeable; `out_preview.png` shows each material as a 3×3 random mix |
+| inventory / loot / pickup icons | `rpg-icons` | 12 icons (gem, potion_red, potion_blue, coin, sword, shield, bow, scroll, key, chest, heart, mushroom) at 256 px; `out.png` sheet; `out_<item>.png`; `out.json` |
+| HUD, menus, buttons, bars, slots | `ui-kit` | `panel tooltip button_{primary,secondary}_{normal,hover,pressed} bar_frame bar_fill_{health,mana,stamina} slot slot_selected checkbox_{off,on} slider_track slider_knob round_{play,pause,close}_{normal,pressed} divider header`; `out.json` has `nine_slice: [left, top, right, bottom]` per element |
+
+Atlas presets are pixel-exact: `--size` is ignored for them (change `tile`, `cell` or `scale` in the layer instead). Parallax presets honour `--size` (e.g. `--size 3840x1080` for a wider loop, `--size phone` for a vertical game).
+
+### Customising safely
+
+```bash
+lumen preset show parallax-forest > forest.json     # edit, then:
+lumen check forest.json && lumen render forest.json -o out/forest.png
+```
+
+- **New variation**: `--seed N` re-rolls placement inside the same composition rules (clearings, groups, breathing room are enforced; it never becomes random clutter).
+- **Focal point**: `focus` (0..1, x of the clearing where light falls and the player reads clearly) on `scenery` layers — keep the same value on all layers of a set.
+- **Density**: `density` 0.3 (sparse, calm) … 0.8 (lush). Above 0.8 rarely looks better.
+- **Depth**: `depth` 0 (near) … 1 (far) drives haze/desaturation; `haze` overrides; `mist` adds fog rising from the base; `blur` (px at 1080p) for depth-of-field foregrounds.
+- **Colours**: every `scenery` / `terrain_tiles` / `ui_kit` layer takes hex or `@role` colours (`foliage`, `foliage_dark`, `trunk`, `rock`, `ground`, `grass`, `accent`, `emissive`, `haze_color`…). Keep far layers close to the sky colour (haze), near layers darkest and most saturated.
+- **Sizes**: `terrain_tiles.tile` / `topdown_tiles.tile` (16–512), `icons.cell` (32–1024, designed at 256), `ui_kit.scale` (0.25–4).
+- **Subsets**: `icons.items` picks and orders icons; `topdown_tiles.kinds` picks materials; `variants` 1–3.
+
+### Lighting parameters (top-level `light`, shared by every game layer)
+
+| key | meaning | typical |
+|---|---|---|
+| `angle` | where the light comes FROM, degrees (90 = above, 135 = upper-left, 45 = upper-right). Put the sun/moon disc on that side. | 120–140 |
+| `elevation` | how frontal the light is for form shading (low = dramatic side light, high = flat) | 35–55 |
+| `color`, `intensity` | key light (warm by day, cool & dim at night) | `#fff1d2`, 1.0 |
+| `ambient`, `ambient_strength` | sky fill on up-facing / shadow sides (cool) | `#9cc6ff`, 0.35–0.45 |
+| `bounce`, `bounce_strength` | warm light bounced up from the ground into undersides | 0.1–0.15 |
+| `rim` | rim light on lit silhouette edges | 0.4–0.6 |
+| `shadow`, `shadow_color`, `shadow_length` | cast-shadow opacity / tint / length (0 = from angle) | 0.5, dark blue |
+| `ao` | contact & ambient occlusion | 0.6–0.75 |
+| `terminator` | saturated band where light turns to shadow | 0.2–0.4 |
+
+What the engine does with it: per-shape form shading from SDF height profiles (rim light, core shadow, hue-shifted terminator, sky ambient, ground bounce), soft cast shadows projected away from the light and blurred with distance, contact occlusion where objects meet the ground, layered foliage clusters shadowing each other, faceted rocks, point lights from emissive crystals with bloom, atmospheric perspective per layer, `light_shafts` god rays through gaps in the canopy, depth-of-field on foregrounds.
+
+### Export formats
+
+- PNG, 8-bit sRGB, premultiplied-correct alpha, dithered. Transparent for every layer/sprite except opaque backgrounds.
+- `out.json`: `kind` (`parallax`, `platformer_autotile`, `topdown_tiles`, `icons`, `ui_kit`), `frames[]` (`name file x y w h role seamless nine_slice`), `tile_size`, `layers[]` (`name file parallax seamless_x`), pivots, light. Load the atlas + JSON in any engine (Godot AtlasTexture / NinePatchRect, Unity Sprite Editor borders, Phaser atlas frames).
+- No text is ever rendered into assets (labels belong in the game's font renderer).
+
+### Checking game assets
+
+```bash
+lumen inspect out.json                 # checks every exported asset of the render
+lumen inspect layer.png --tile x       # seamless horizontally (parallax layer)
+lumen inspect tile.png --tile xy       # seamless both ways (tile)
+lumen inspect sprite.png --sprite      # transparent padding, fragments, silhouette readability
+```
+
+Seam score ≈1 means invisible; >3 is a visible seam. Fix "touches the border" by giving the sprite more room; "weak silhouette" by adding outline/rim (icons and UI already have them; small grass sprites may legitimately warn).
+
+---
+
 ## 6. Design rules (the engine enforces many; you enforce the rest)
 
 **Composition**
@@ -232,7 +307,7 @@ More in `examples/`. Always run `lumen check` after editing; it tells you the ex
 
 ## 7. Quality checklist (do this before sending)
 
-1. `lumen check scene.json` → `ok`.
+1. `lumen check scene.json` → `ok`. Game sets: `lumen inspect out.json` → every asset `ok`.
 2. Render, then `lumen inspect out.png` → verdict `ok`. If `review`, fix the named issue (too dark → raise `post.exposure` or lighter palette; busy → remove layers/lower counts; flat → add a subject or contrast between far and near layers).
 3. **Look at the image yourself** (open/view it). Ask: Can I name the subject in three words? Is there one focal point? Is anything cut off awkwardly at the frame edge? Any obvious artefact (hard seams, stripes, black corners, blown-out white areas)? Would someone actually set this as their wallpaper?
 4. Correct size and aspect for the device asked for. For phones, the subject sits in the middle third.
@@ -252,6 +327,7 @@ Implement the same pipeline in any language. Work in **linear float RGB**, compo
 - **Noise**: gradient (Perlin) noise, fBm (sum of octaves, gain 0.5), ridged (`1-|n|`) for crests, domain warp (`fbm(p + fbm(p))`) for clouds/nebulae. Always *mask* noise to a region (a cloud band, a nebula ellipse) so it never becomes full-frame static.
 - **Reflections**: for water below horizon `yh`, sample the image at `(x + ripple, 2*yh - y)`, blend with water colour using a Fresnel-like weight (more reflective near the horizon).
 - **SDF ray-marching** (3D without a tracer): march `t += sdf(p)` until `< 1e-3`; normal = central-difference gradient; light = Lambert sun with soft shadow (`min(k*sdf/t)` along the light ray) + sky ambient × ambient occlusion; one reflection bounce for metals; ACES tone map.
+- **2D lighting for game art**: give every shape a signed distance `d`; height = profile(−d) (bevel, dome, chamfer); normal = (∂h/∂x, ∂h/∂y, 1) normalised; shade = albedo × (light·max(N·L) + sky ambient·(up-facing) + ground bounce·(down-facing)) × occlusion, plus Blinn specular for metal/glass, a rim term on silhouette pixels facing the light, an outline from the union SDF, and a drop/cast shadow = blurred silhouette offset away from the light. Far layers: lerp towards the haze colour and desaturate. Tiles: make every noise/voronoi periodic with the tile size and keep variant details away from the borders.
 - **Tone map & output**: ACES or a soft shoulder, then sRGB transfer, add ±1 LSB triangular dither, round to 8-bit. Add a subtle vignette (≤0.3) and film grain (≤0.02).
 
 ### Reference snippet (Python, numpy + Pillow) — a clean mountain sunset in ~40 lines
@@ -309,5 +385,9 @@ Apply the same checklist (section 7) to anything you write by hand.
 | 3D noisy | raise `spp` (64–128); keep `denoise: true` |
 | image too busy (`inspect` says busy) | fewer layers, lower star `count`, less `streaks`, remove a ridge |
 | washed out / flat | darker near layers, add `post.contrast: 0.05–0.1`, stronger `light` |
+
+| tile/layer has a seam (`inspect --tile`) | keep `tile: true` on scenery layers; for custom textures use periodic noise only |
+| game sprite clipped at the edge | `inspect --sprite` names it; give more padding / smaller `cell` content |
+| atlas ignores `--size` | by design: change `tile`, `cell` or `scale` |
 
 Engine: Rust (rayon, serde, png). Python fallback: numpy + Pillow. By **AmPa Studio**, MIT licence.

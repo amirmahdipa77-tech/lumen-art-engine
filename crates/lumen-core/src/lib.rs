@@ -145,7 +145,7 @@ pub fn render_scene(scene: &Scene, opts: &RenderOpts) -> Result<Rendered, String
         let layers: Vec<serde_json::Value> = scene
             .outputs
             .iter()
-            .map(|o| serde_json::json!({"name": o.name, "parallax": o.parallax.unwrap_or(1.0), "transparent": o.transparent, "seamless_x": true}))
+            .map(|o| serde_json::json!({"name": o.name, "parallax": o.parallax.unwrap_or(1.0), "transparent": o.transparent, "seamless_x": o.parallax.unwrap_or(1.0) > 0.0}))
             .collect();
         meta = Some(serde_json::json!({"kind": "parallax", "size": [w, h], "layers": layers, "order": "back to front",
             "light": scene.light.as_ref().map(|l| serde_json::json!({"angle": l.angle, "elevation": l.elevation}))}));

@@ -1,0 +1,37 @@
+{
+ "lumen": 1,
+ "name": "game-icons-potions",
+ "description": "Example: a small consumables sheet (subset of rpg-icons) at 128 px, 3 columns",
+ "seed": 2,
+ "transparent": true,
+ "light": {
+  "angle": 135,
+  "elevation": 50,
+  "color": "#fff6e6",
+  "intensity": 1.1,
+  "ambient": "#a9c8ff",
+  "ambient_strength": 0.45,
+  "rim": 0.5
+ },
+ "layers": [
+  {
+   "type": "icons",
+   "id": "icons",
+   "cell": 128,
+   "columns": 3,
+   "items": [
+    "potion_red",
+    "potion_blue",
+    "heart",
+    "mushroom",
+    "coin",
+    "gem"
+   ]
+  }
+ ],
+ "post": {
+  "vignette": 0.0,
+  "grain": 0.0,
+  "tonemap": "none"
+ }
+}

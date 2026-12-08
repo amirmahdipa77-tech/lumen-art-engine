@@ -225,8 +225,10 @@ fn sample(kind: &str, u: f32, v: f32, var: u32, seed: u32) -> S {
         }
         "brick" => {
             let rows = 4.0;
+            // shifted so no mortar line sits on the tile border (seams stay invisible)
+            let v = (v + 0.125).fract();
             let row = (v * rows).floor();
-            let off = if row as i32 % 2 == 0 { 0.0 } else { 0.25 };
+            let off = if row as i32 % 2 == 0 { 0.125 } else { 0.375 };
             let bu = ((u + off) * 2.0).fract();
             let bv = (v * rows).fract();
             let id = (((u + off) * 2.0).floor() as i32).rem_euclid(2) * 7 + row as i32 * 13;
@@ -250,6 +252,7 @@ fn sample(kind: &str, u: f32, v: f32, var: u32, seed: u32) -> S {
         }
         "planks" => {
             let n_pl = 4.0;
+            let v = (v + 0.125).fract();
             let p = (v * n_pl).floor();
             let pv = (v * n_pl).fract();
             let tone = rand2(p as i32, 0, seed ^ 61) - 0.5;

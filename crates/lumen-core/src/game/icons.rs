@@ -181,7 +181,7 @@ pub fn icon_parts(name: &str) -> Option<Vec<Part>> {
         "bow" => {
             // limb: arc from top to bottom bulging left, tapered tips
             let limb: Sdf = Box::new(|x, y| {
-                let (cx, cy, r) = (214.0, 128.0, 128.0);
+                let (cx, cy, r) = (206.0, 128.0, 112.0);
                 let dx = x - cx;
                 let dy = y - cy;
                 let ang = dy.atan2(dx); // ~pi at the middle-left
@@ -193,16 +193,16 @@ pub fn icon_parts(name: &str) -> Option<Vec<Part>> {
             });
             v.push(Part::new(limb, hx("#9a5b32")).tex(Tex::Wood(PI * 0.5)).profile(Profile::Dome, 10.0).spec(0.3, 18.0));
             // tips (nocks) and grip wrap
-            let top = [214.0 + (PI * 0.62).cos() * 128.0, 128.0 - (PI * 0.62).sin() * 128.0];
+            let top = [206.0 + (PI * 0.62).cos() * 112.0, 128.0 - (PI * 0.62).sin() * 112.0];
             let bot = [top[0], 256.0 - top[1]];
             v.push(Part::new(circle(top[0], top[1], 7.0), hx("#e3a72f")).metal().profile(Profile::Dome, 7.0));
             v.push(Part::new(circle(bot[0], bot[1], 7.0), hx("#e3a72f")).metal().profile(Profile::Dome, 7.0));
-            v.push(Part::new(rrect(76.0, 104.0, 108.0, 152.0, 9.0), hx("#4a2c22")).tex(Tex::Bands(PI * 0.5, 8.0)).profile(Profile::Cylinder(PI * 0.5), 16.0));
+            v.push(Part::new(rrect(78.0, 106.0, 110.0, 150.0, 9.0), hx("#4a2c22")).tex(Tex::Bands(PI * 0.5, 8.0)).profile(Profile::Cylinder(PI * 0.5), 16.0));
             // string + arrow
             v.push(Part::new(capsule(top, bot, 1.8, 1.8), hx("#efe6d2")).spec(0.0, 1.0).profile(Profile::Facet([0.0, 0.0, 1.0]), 0.0));
-            v.push(Part::new(capsule([86.0, 128.0], [210.0, 128.0], 3.5, 3.5), hx("#c9925c")).tex(Tex::Wood(0.0)).profile(Profile::Cylinder(0.0), 3.5).deco());
-            v.push(Part::new(poly(vec![[64.0, 128.0], [90.0, 116.0], [86.0, 128.0], [90.0, 140.0]]), hx("#c9d4e3")).metal().profile(Profile::Facet([-0.3, -0.3, 0.9]), 0.0));
-            v.push(Part::new(poly(vec![[196.0, 128.0], [222.0, 110.0], [232.0, 112.0], [212.0, 128.0], [232.0, 144.0], [222.0, 146.0]]), hx("#e8457a")).profile(Profile::Bevel, 3.0));
+            v.push(Part::new(capsule([92.0, 128.0], [206.0, 128.0], 3.5, 3.5), hx("#c9925c")).tex(Tex::Wood(0.0)).profile(Profile::Cylinder(0.0), 3.5).deco());
+            v.push(Part::new(poly(vec![[70.0, 128.0], [96.0, 116.0], [92.0, 128.0], [96.0, 140.0]]), hx("#c9d4e3")).metal().profile(Profile::Facet([-0.3, -0.3, 0.9]), 0.0));
+            v.push(Part::new(poly(vec![[190.0, 128.0], [212.0, 112.0], [222.0, 114.0], [204.0, 128.0], [222.0, 142.0], [212.0, 144.0]]), hx("#e8457a")).profile(Profile::Bevel, 3.0));
         }
         "scroll" => {
             let paper = hx("#f1e2bf");
@@ -314,8 +314,8 @@ pub fn render(l: &Icons, ctx: &Ctx) -> Result<SheetOut, String> {
     for (i, name) in l.items.iter().enumerate() {
         let mut ps = icon_parts(name).ok_or_else(|| format!("unknown icon '{}' (available: {})", name, ALL.join(", ")))?;
         // scale from the 256 design space into the cell and shrink 6% to leave room for the shadow
-        let kk = k * 0.92;
-        let off = cell as f32 * 0.04;
+        let kk = k * 0.88;
+        let off = cell as f32 * 0.06;
         for p in ps.iter_mut() {
             let sd = std::mem::replace(&mut p.sd, Box::new(|_, _| 0.0));
             p.sd = place(sd, kk, off - 2.0 * k, off - 4.0 * k);
