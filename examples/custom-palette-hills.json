@@ -1,0 +1,78 @@
+{
+ "name": "custom-palette-hills",
+ "description": "Rolling hills with an inline custom palette (only some roles overridden)",
+ "size": "desktop",
+ "palette": {
+  "colors": {
+   "sky_top": "#2b4c7e",
+   "sky_mid": "#86a8cf",
+   "horizon": "#f5d7b5",
+   "far": "#8fa9b8",
+   "mid": "#5e8c6a",
+   "near": "#2f5d50"
+  }
+ },
+ "palettes": [
+  "alpine-morning"
+ ],
+ "layers": [
+  {
+   "type": "sky"
+  },
+  {
+   "type": "sun",
+   "x": 0.72,
+   "y": 0.38,
+   "radius": 0.05,
+   "glow_strength": 0.35
+  },
+  {
+   "type": "clouds",
+   "y0": 0.08,
+   "y1": 0.4,
+   "coverage": 0.35,
+   "light_x": 0.72,
+   "light_y": 0.38
+  },
+  {
+   "type": "ridge",
+   "style": "hills",
+   "y": 0.62,
+   "amplitude": 0.12,
+   "color": "@far",
+   "haze": 0.25,
+   "seed": 1
+  },
+  {
+   "type": "ridge",
+   "style": "hills",
+   "y": 0.74,
+   "amplitude": 0.14,
+   "color": "@mid",
+   "light_x": 0.72,
+   "seed": 2
+  },
+  {
+   "type": "ridge",
+   "style": "hills",
+   "y": 0.9,
+   "amplitude": 0.14,
+   "color": "@near",
+   "color_bottom": "@ground",
+   "light_x": 0.72,
+   "seed": 3
+  },
+  {
+   "type": "forest",
+   "style": "round",
+   "y": 0.93,
+   "height": 0.07,
+   "density": 14,
+   "color": "@ink",
+   "seed": 5
+  }
+ ],
+ "post": {
+  "vignette": 0.2
+ }
+}

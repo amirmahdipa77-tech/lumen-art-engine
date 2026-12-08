@@ -1,0 +1,27 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --release --locked
+      - run: cargo run --release -p lumen-cli -- preset render synthwave-horizon --size preview -o ci.png
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r python/requirements.txt
+      - working-directory: python
+        run: |
+          python -m lumen_py preset render mountain-lake-sunset --size preview -o ../py.png
+          python -m lumen_py check ../examples/minimal-sunset.json

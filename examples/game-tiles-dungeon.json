@@ -1,0 +1,27 @@
+{
+ "name": "game-tiles-dungeon",
+ "description": "Dungeon tile set: stone, brick, wood, lava (128 px, seamless)",
+ "size": [
+  512,
+  128
+ ],
+ "layers": [
+  {
+   "type": "tileset",
+   "tile": 128,
+   "columns": 4,
+   "kinds": [
+    "stone",
+    "brick",
+    "wood",
+    "lava"
+   ],
+   "seed": 3
+  }
+ ],
+ "post": {
+  "vignette": 0,
+  "grain": 0,
+  "tonemap": "none"
+ }
+}

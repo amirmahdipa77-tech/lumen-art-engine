@@ -9,7 +9,7 @@ fn main() {
     names.sort();
     let mut src = String::from("pub const PRESETS: &[(&str, &str)] = &[\n");
     for n in &names {
-        let p = dir.join(format!("{}.json", n)).canonicalize().unwrap();
+        let p = dir.join(format!("{}.json", n));
         println!("cargo:rerun-if-changed={}", p.display());
         src.push_str(&format!("    ({:?}, include_str!({:?})),\n", n, p.display().to_string()));
     }

@@ -1,0 +1,102 @@
+{
+ "name": "orbs",
+ "size": "fhd",
+ "palette": "arctic-glass",
+ "layers": [
+  {
+   "type": "render3d",
+   "camera": {
+    "position": [
+     0,
+     1.2,
+     6
+    ],
+    "target": [
+     0,
+     0.6,
+     0
+    ],
+    "fov": 32
+   },
+   "sky": {
+    "kind": "gradient",
+    "zenith": "@shadow",
+    "horizon": "@near",
+    "ground": "@mid",
+    "intensity": 0.8,
+    "sun_elevation": 40
+   },
+   "materials": {
+    "floor": {
+     "kind": "diffuse",
+     "color": "@mid"
+    },
+    "gold": {
+     "kind": "metal",
+     "color": "#f5c15a",
+     "roughness": 0.15
+    },
+    "glass": {
+     "kind": "glass",
+     "color": "@glow",
+     "ior": 1.5
+    }
+   },
+   "objects": [
+    {
+     "shape": "plane",
+     "material": "floor"
+    },
+    {
+     "shape": "sphere",
+     "radius": 0.6,
+     "position": [
+      -0.7,
+      0.6,
+      0
+     ],
+     "material": "glass"
+    },
+    {
+     "shape": "sphere",
+     "radius": 0.45,
+     "position": [
+      0.7,
+      0.45,
+      0.3
+     ],
+     "material": "gold"
+    }
+   ],
+   "lights": [
+    {
+     "kind": "rect",
+     "position": [
+      -3,
+      4,
+      3
+     ],
+     "target": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      3,
+      3
+     ],
+     "intensity": 4
+    }
+   ],
+   "fog": {
+    "density": 0.06,
+    "color": "@near"
+   },
+   "spp": 64
+  }
+ ],
+ "post": {
+  "tonemap": "none",
+  "vignette": 0.2
+ }
+}

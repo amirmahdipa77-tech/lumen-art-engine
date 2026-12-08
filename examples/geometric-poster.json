@@ -1,0 +1,100 @@
+{
+ "name": "geometric-poster",
+ "description": "Minimal geometric composition: concentric arcs and a sun on paper",
+ "size": "square",
+ "palette": "monochrome-ink",
+ "layers": [
+  {
+   "type": "fill",
+   "color": "@sky_top"
+  },
+  {
+   "type": "shapes",
+   "viewbox": [
+    1000,
+    1000
+   ],
+   "fit": "contain",
+   "shadow": {
+    "dy": 5,
+    "blur": 8,
+    "opacity": 0.15
+   },
+   "items": [
+    {
+     "shape": "circle",
+     "cx": 500,
+     "cy": 420,
+     "r": 150,
+     "fill": "@accent"
+    },
+    {
+     "shape": "rect",
+     "x": 0,
+     "y": 620,
+     "w": 1000,
+     "h": 380,
+     "fill": "@horizon"
+    },
+    {
+     "shape": "arc",
+     "cx": 500,
+     "cy": 620,
+     "r": 260,
+     "start": 180,
+     "end": 360,
+     "stroke": {
+      "color": "@ink",
+      "width": 10
+     }
+    },
+    {
+     "shape": "arc",
+     "cx": 500,
+     "cy": 620,
+     "r": 320,
+     "start": 180,
+     "end": 360,
+     "stroke": {
+      "color": "@mid",
+      "width": 10
+     }
+    },
+    {
+     "shape": "arc",
+     "cx": 500,
+     "cy": 620,
+     "r": 380,
+     "start": 180,
+     "end": 360,
+     "stroke": {
+      "color": "@far",
+      "width": 10
+     }
+    },
+    {
+     "shape": "line",
+     "points": [
+      [
+       150,
+       620
+      ],
+      [
+       850,
+       620
+      ]
+     ],
+     "stroke": {
+      "color": "@ink",
+      "width": 12
+     }
+    }
+   ]
+  }
+ ],
+ "post": {
+  "grain": 0.03,
+  "vignette": 0.1,
+  "tonemap": "none"
+ }
+}

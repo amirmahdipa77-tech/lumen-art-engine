@@ -1,0 +1,65 @@
+{
+ "name": "minimal-sunset",
+ "size": "desktop",
+ "palette": "ember-dusk",
+ "seed": 3,
+ "layers": [
+  {
+   "type": "sky",
+   "stops": [
+    [
+     0,
+     "@sky_top"
+    ],
+    [
+     0.6,
+     "@sky_mid"
+    ],
+    [
+     1,
+     "@horizon"
+    ]
+   ],
+   "span": [
+    0,
+    0.62
+   ]
+  },
+  {
+   "type": "sun",
+   "x": 0.5,
+   "y": 0.55,
+   "radius": 0.07
+  },
+  {
+   "type": "ridge",
+   "style": "jagged",
+   "y": 0.62,
+   "amplitude": 0.16,
+   "color": "mix(@far,@horizon,0.3)",
+   "haze": 0.2
+  },
+  {
+   "type": "ridge",
+   "style": "jagged",
+   "y": 0.62,
+   "amplitude": 0.22,
+   "color": "@mid",
+   "color_bottom": "@near",
+   "peak": {
+    "x": 0.3,
+    "height": 0.7,
+    "width": 0.2
+   }
+  },
+  {
+   "type": "water",
+   "y": 0.62,
+   "sun_x": 0.5
+  }
+ ],
+ "post": {
+  "vignette": 0.25,
+  "bloom": 0.15
+ }
+}

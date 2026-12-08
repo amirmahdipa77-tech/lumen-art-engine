@@ -1,0 +1,81 @@
+{
+ "name": "phone-aurora",
+ "description": "Aurora over a single peak, composed for a phone lock screen (calm top and bottom)",
+ "size": "phone",
+ "palette": "polar-aurora",
+ "seed": 4,
+ "layers": [
+  {
+   "type": "sky",
+   "stops": [
+    [
+     0,
+     "@sky_top"
+    ],
+    [
+     0.7,
+     "@sky_mid"
+    ],
+    [
+     1,
+     "@horizon"
+    ]
+   ],
+   "span": [
+    0,
+    0.72
+   ]
+  },
+  {
+   "type": "stars",
+   "count": 700,
+   "y0": 0,
+   "y1": 0.6
+  },
+  {
+   "type": "aurora",
+   "y": 0.62,
+   "height": 0.4,
+   "ribbons": 2
+  },
+  {
+   "type": "ridge",
+   "style": "jagged",
+   "y": 0.72,
+   "amplitude": 0.16,
+   "scale": 0.5,
+   "color": "@mid",
+   "color_bottom": "@near",
+   "light_x": 0.3,
+   "peak": {
+    "x": 0.55,
+    "height": 0.9,
+    "width": 0.35
+   },
+   "snow": {
+    "line": 0.6,
+    "color": "@ground",
+    "amount": 0.8
+   }
+  },
+  {
+   "type": "forest",
+   "y": 0.73,
+   "height": 0.03,
+   "density": 40,
+   "color": "@ink"
+  },
+  {
+   "type": "water",
+   "y": 0.74,
+   "reflect": 0.85,
+   "ripple": 0.3,
+   "color_far": "@sky_mid"
+  }
+ ],
+ "post": {
+  "vignette": 0.3,
+  "bloom": 0.25,
+  "bloom_threshold": 0.5
+ }
+}

@@ -91,7 +91,8 @@ pub struct Material {
     /// diffuse | plastic | metal | glass | emissive
     pub kind: String,
     pub color: String,
-    pub roughness: f32,
+    /// default: glass 0, metal 0.15, others 0.4
+    pub roughness: Option<f32>,
     pub ior: f32,
     pub emission: f32,
     /// glass: colour gained per unit distance travelled inside (Beer)
@@ -99,7 +100,7 @@ pub struct Material {
     /// checker pattern: second colour and scale (world units)
     pub checker: Option<(String, f32)>,
 }
-dflt!(Material { kind: s("diffuse"), color: s("#d0d0d0"), roughness: 0.4, ior: 1.5, emission: 0.0, density: 0.0, checker: None });
+dflt!(Material { kind: s("diffuse"), color: s("#d0d0d0"), roughness: None, ior: 1.5, emission: 0.0, density: 0.0, checker: None });
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Object {
@@ -312,7 +313,8 @@ fn build_world(sc: &Scene3d, ctx: &Ctx) -> Result<World, String> {
             None => None,
         };
         mat_idx.insert(name.clone(), mats.len());
-        mats.push(Mat { k, col, rough: m.roughness.clamp(0.0, 1.0), ior: m.ior.max(1.0), emit: col * m.emission, density: m.density, checker });
+        let rough = m.roughness.unwrap_or(match k { MK::Glass => 0.0, MK::Metal => 0.15, _ => 0.4 });
+        mats.push(Mat { k, col, rough: rough.clamp(0.0, 1.0), ior: m.ior.max(1.0), emit: col * m.emission, density: m.density, checker });
     }
     let pal_col = |key: &str, colors: &BTreeMap<String, String>, dflt: &str| -> Result<V3, String> {
         match colors.get(key) {
