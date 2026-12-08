@@ -1,0 +1,20 @@
+[workspace]
+resolver = "2"
+members = ["crates/lumen-core", "crates/lumen-cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["AmPa Studio"]
+repository = "https://github.com/amirmahdipa77-tech/lumen-art-engine"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+panic = "abort"
+strip = true
+
+[profile.dev]
+opt-level = 2
