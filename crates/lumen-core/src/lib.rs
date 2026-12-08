@@ -5,6 +5,7 @@
 pub mod canvas;
 pub mod check;
 pub mod color;
+pub mod game;
 pub mod inspect;
 pub mod layers2d;
 pub mod noise;
@@ -67,7 +68,7 @@ pub fn render_scene(scene: &Scene, opts: &RenderOpts) -> Result<Rendered, String
     let base_pal = scene.palettes.first().cloned().unwrap_or_else(|| "ember-dusk".into());
     let pal = palette::resolve(&pal_v, &base_pal)?;
     let seed = opts.seed.unwrap_or(scene.seed);
-    let ctx = layers2d::Ctx { w, h, pal: &pal, seed, preview: opts.preview };
+    let ctx = layers2d::Ctx { w, h, pal: &pal, seed, preview: opts.preview, light: scene.light.clone().unwrap_or_default() };
     let mut canvas = Canvas::new(w, h);
     let wanted: Vec<String> = scene.outputs.iter().flat_map(|o| o.layers.clone()).collect();
     let mut kept: Vec<(String, Canvas)> = vec![];

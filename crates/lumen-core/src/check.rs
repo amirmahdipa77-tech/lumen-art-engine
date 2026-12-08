@@ -10,7 +10,7 @@ pub struct Report {
 }
 
 const COMMON: &[&str] = &["type", "opacity", "blend", "id", "enabled"];
-const TOP: &[&str] = &["lumen", "name", "description", "tags", "size", "seed", "palette", "palettes", "transparent", "layers", "post", "outputs", "$schema", "_comment"];
+const TOP: &[&str] = &["lumen", "name", "description", "tags", "size", "seed", "palette", "palettes", "transparent", "layers", "post", "outputs", "light", "$schema", "_comment"];
 
 fn default_keys(t: &str) -> Option<Vec<String>> {
     let v = match t {
@@ -30,6 +30,8 @@ fn default_keys(t: &str) -> Option<Vec<String>> {
         "forest" => serde_json::to_value(Forest::default()),
         "shapes" => serde_json::to_value(Shapes::default()),
         "tileset" => serde_json::to_value(Tileset::default()),
+        "scenery" => serde_json::to_value(crate::game::env::Scenery::default()),
+        "light_shafts" => serde_json::to_value(crate::game::env::Shafts::default()),
         "render3d" => serde_json::to_value(crate::tracer::Scene3d::default()),
         _ => return None,
     }
@@ -38,7 +40,7 @@ fn default_keys(t: &str) -> Option<Vec<String>> {
 }
 
 pub const LAYER_TYPES: &[&str] = &[
-    "fill", "sky", "glow", "sun", "stars", "ridge", "water", "clouds", "aurora", "fog", "grid", "planet", "nebula", "forest", "shapes", "tileset", "render3d",
+    "fill", "sky", "glow", "sun", "stars", "ridge", "water", "clouds", "aurora", "fog", "grid", "planet", "nebula", "forest", "shapes", "tileset", "scenery", "light_shafts", "render3d",
 ];
 
 pub fn check(json: &str) -> Report {
@@ -219,6 +221,8 @@ pub fn schema() -> Value {
             "forest" => serde_json::to_value(Forest::default()),
             "shapes" => serde_json::to_value(Shapes::default()),
             "tileset" => serde_json::to_value(Tileset::default()),
+        "scenery" => serde_json::to_value(crate::game::env::Scenery::default()),
+        "light_shafts" => serde_json::to_value(crate::game::env::Shafts::default()),
             _ => serde_json::to_value(crate::tracer::Scene3d::default()),
         }
         .unwrap();

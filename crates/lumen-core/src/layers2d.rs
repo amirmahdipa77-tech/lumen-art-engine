@@ -12,6 +12,7 @@ pub struct Ctx<'a> {
     pub pal: &'a Palette,
     pub seed: u32,
     pub preview: bool,
+    pub light: crate::game::Light,
 }
 
 impl<'a> Ctx<'a> {
@@ -58,6 +59,8 @@ pub fn render(kind: &LayerKind, ctx: &Ctx, canvas: &Canvas, index: u32) -> Resul
         LayerKind::Forest(l) => forest(l, ctx, &mut out, index)?,
         LayerKind::Shapes(l) => crate::shapes::render(l, ctx, &mut out)?,
         LayerKind::Tileset(l) => crate::tiles::render(l, ctx, &mut out)?,
+        LayerKind::Scenery(l) => crate::game::env::render(l, ctx, &mut out)?,
+        LayerKind::LightShafts(l) => crate::game::env::shafts(l, ctx, canvas, &mut out)?,
         LayerKind::Render3d(sc) => {
             out = crate::tracer::render(sc, ctx)?;
         }

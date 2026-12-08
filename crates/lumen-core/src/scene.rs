@@ -41,6 +41,9 @@ pub struct Scene {
     pub post: Post,
     #[serde(default)]
     pub outputs: Vec<Output>,
+    /// the one light shared by all game layers (sun / moon)
+    #[serde(default)]
+    pub light: Option<crate::game::Light>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -52,6 +55,9 @@ pub struct Output {
     /// optional crop [x, y, w, h] as fractions of the frame
     #[serde(default)]
     pub crop: Option<[f32; 4]>,
+    /// parallax scroll factor recorded in the metadata (0 = static sky, 1 = moves with the camera)
+    #[serde(default)]
+    pub parallax: Option<f32>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -87,6 +93,8 @@ pub enum LayerKind {
     Forest(Forest),
     Shapes(Shapes),
     Tileset(Tileset),
+    Scenery(crate::game::env::Scenery),
+    LightShafts(crate::game::env::Shafts),
     Render3d(Box<crate::tracer::Scene3d>),
 }
 
@@ -109,6 +117,8 @@ impl LayerKind {
             LayerKind::Forest(_) => "forest",
             LayerKind::Shapes(_) => "shapes",
             LayerKind::Tileset(_) => "tileset",
+            LayerKind::Scenery(_) => "scenery",
+            LayerKind::LightShafts(_) => "light_shafts",
             LayerKind::Render3d(_) => "render3d",
         }
     }

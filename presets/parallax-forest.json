@@ -1,25 +1,37 @@
 {
  "lumen": 1,
  "name": "parallax-forest",
- "description": "Game parallax background: 4 seamless layers (sky, far hills, mid forest, near forest)",
+ "description": "Pro side-scroller background: 6 seamless parallax layers (sky, lit mountains, far canopy, lit forest, near ground with rocks/pond, DOF foreground) + light-shaft overlay, one consistent sun",
  "tags": [
   "game",
   "parallax",
   "background",
   "forest",
   "seamless",
-  "2d"
+  "side-scroller",
+  "2d",
+  "lighting"
  ],
  "palette": "retro-game",
  "palettes": [
-  "retro-game",
-  "forest-mist",
-  "golden-hour",
-  "ember-dusk",
-  "sakura-pastel"
+  "retro-game"
  ],
  "size": "fhd",
- "seed": 10,
+ "seed": 7,
+ "light": {
+  "angle": 128,
+  "elevation": 38,
+  "color": "#fff0cf",
+  "intensity": 1.05,
+  "ambient": "#9cc6ff",
+  "ambient_strength": 0.42,
+  "bounce": "#b9c46a",
+  "bounce_strength": 0.14,
+  "rim": 0.6,
+  "shadow": 0.55,
+  "shadow_color": "#1d3050",
+  "ao": 0.65
+ },
  "layers": [
   {
    "type": "sky",
@@ -27,65 +39,145 @@
    "stops": [
     [
      0,
-     "@sky_top"
+     "#3f8fd8"
     ],
     [
-     0.7,
-     "@sky_mid"
+     0.45,
+     "#8cc8ef"
+    ],
+    [
+     0.72,
+     "#dcefee"
     ],
     [
      1,
-     "@horizon"
+     "#f6edd2"
     ]
    ]
   },
   {
    "type": "sun",
-   "id": "sky2",
-   "x": 0.75,
-   "y": 0.25,
-   "radius": 0.06,
-   "color": "@sun",
-   "glow": 4,
-   "glow_strength": 0.35
+   "id": "sun",
+   "x": 0.2,
+   "y": 0.17,
+   "radius": 0.045,
+   "color": "#fffbea",
+   "glow": 6,
+   "glow_strength": 0.55,
+   "glow_color": "#fff2c4"
   },
   {
-   "type": "ridge",
-   "id": "far",
-   "style": "hills",
-   "tile": true,
-   "y": 0.62,
-   "amplitude": 0.2,
-   "scale": 0.5,
-   "color": "@far",
-   "color_bottom": "mix(@far,@mid,0.5)",
-   "light": 0.25,
+   "type": "scenery",
+   "id": "clouds",
+   "element": "clouds",
+   "y": 0.3,
+   "height": 0.09,
+   "depth": 0.9,
    "haze": 0.15,
-   "seed": 1
+   "haze_color": "#cfe6f5",
+   "foliage": "#ffffff",
+   "foliage_dark": "#a9bfdc",
+   "density": 0.55,
+   "focus": 0.2,
+   "seed": 6
   },
   {
-   "type": "forest",
-   "id": "mid",
-   "style": "round",
-   "tile": true,
-   "y": 0.74,
-   "height": 0.12,
-   "density": 16,
-   "color": "@mid",
-   "undulation": 0.02,
+   "type": "scenery",
+   "id": "mountains",
+   "element": "mountains",
+   "y": 0.66,
+   "height": 0.36,
+   "depth": 0.95,
+   "rock": "#6878a8",
+   "haze_color": "#cfe3f2",
+   "haze": 0.25,
+   "snow": 0.55,
+   "mist": 0.45,
+   "seed": 1,
+   "focus": 0.55
+  },
+  {
+   "type": "scenery",
+   "id": "treeline",
+   "element": "treeline",
+   "y": 0.72,
+   "height": 0.13,
+   "depth": 0.8,
+   "foliage": "#5e9a78",
+   "foliage_dark": "#3a6e6a",
+   "haze_color": "#c4dfe8",
+   "haze": 0.4,
+   "mist": 0.35,
+   "conifers": 0.5,
+   "density": 0.7,
    "seed": 2
   },
   {
-   "type": "forest",
-   "id": "near",
-   "style": "pine",
-   "tile": true,
-   "y": 0.88,
-   "height": 0.22,
-   "density": 9,
-   "color": "@near",
-   "undulation": 0.02,
+   "type": "scenery",
+   "id": "trees",
+   "element": "trees",
+   "y": 0.79,
+   "height": 0.4,
+   "depth": 0.4,
+   "foliage": "#62a845",
+   "foliage_dark": "#1f5a4c",
+   "trunk": "#6e5040",
+   "grass": "#78b84a",
+   "ground": "#5d4636",
+   "haze_color": "#bcdbe6",
+   "haze": 0.1,
+   "density": 0.75,
+   "conifers": 0.3,
+   "focus": 0.42,
    "seed": 3
+  },
+  {
+   "type": "light_shafts",
+   "id": "shafts",
+   "strength": 0.6,
+   "color": "#fff1c9",
+   "length": 0.55,
+   "threshold": 0.6,
+   "beams": 0.75,
+   "span": [
+    0.42,
+    0.97
+   ]
+  },
+  {
+   "type": "scenery",
+   "id": "ground",
+   "element": "ground",
+   "y": 0.895,
+   "height": 0.26,
+   "depth": 0.0,
+   "haze": 0.0,
+   "foliage": "#5aa43c",
+   "foliage_dark": "#1c4f3f",
+   "grass": "#6fbb45",
+   "ground": "#6b4a34",
+   "rock": "#9a9a92",
+   "accent": "#ffcf5a",
+   "water": 0.16,
+   "water_color": "#2b6e8a",
+   "haze_color": "#a9d6ee",
+   "density": 0.6,
+   "focus": 0.42,
+   "seed": 4
+  },
+  {
+   "type": "scenery",
+   "id": "foreground",
+   "element": "foreground",
+   "height": 0.24,
+   "depth": 0.0,
+   "haze": 0.0,
+   "foliage": "#2f5d3a",
+   "foliage_dark": "#10261f",
+   "blur": 7,
+   "density": 0.42,
+   "focus": 0.42,
+   "seed": 5
   }
  ],
  "outputs": [
@@ -93,33 +185,64 @@
    "name": "1_sky",
    "layers": [
     "sky",
-    "sky2"
-   ]
+    "sun",
+    "clouds"
+   ],
+   "parallax": 0.0
   },
   {
-   "name": "2_far",
+   "name": "2_mountains",
    "layers": [
-    "far"
+    "mountains"
    ],
-   "transparent": true
+   "transparent": true,
+   "parallax": 0.1
   },
   {
-   "name": "3_mid",
+   "name": "3_treeline",
    "layers": [
-    "mid"
+    "treeline"
    ],
-   "transparent": true
+   "transparent": true,
+   "parallax": 0.25
   },
   {
-   "name": "4_near",
+   "name": "4_trees",
    "layers": [
-    "near"
+    "trees"
    ],
-   "transparent": true
+   "transparent": true,
+   "parallax": 0.5
+  },
+  {
+   "name": "5_light",
+   "layers": [
+    "shafts"
+   ],
+   "transparent": true,
+   "parallax": 0.5
+  },
+  {
+   "name": "6_ground",
+   "layers": [
+    "ground"
+   ],
+   "transparent": true,
+   "parallax": 1.0
+  },
+  {
+   "name": "7_foreground",
+   "layers": [
+    "foreground"
+   ],
+   "transparent": true,
+   "parallax": 1.4
   }
  ],
  "post": {
   "vignette": 0.0,
-  "grain": 0.0
+  "grain": 0.0,
+  "tonemap": "none",
+  "bloom": 0.0
  }
 }
