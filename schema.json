@@ -1,0 +1,1474 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Declarative Lumen scene. Colours: '#rrggbb', '@role' (palette role), 'mix(@a,@b,t)', 'shade(@a,k)'. Positions are fractions of the frame (0..1, y from top). Sizes/radii are fractions of the shorter side unless noted.",
+  "properties": {
+    "description": {
+      "type": "string"
+    },
+    "layers": {
+      "items": {
+        "oneOf": [
+          {
+            "properties": {
+              "blend": {
+                "default": "normal",
+                "enum": [
+                  "normal",
+                  "add",
+                  "screen",
+                  "multiply",
+                  "overlay",
+                  "soft_light"
+                ]
+              },
+              "color": {
+                "default": "@sky_top",
+                "type": "string"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string"
+              },
+              "opacity": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "type": {
+                "const": "fill"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "fill",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "blend": {
+                "default": "normal",
+                "enum": [
+                  "normal",
+                  "add",
+                  "screen",
+                  "multiply",
+                  "overlay",
+                  "soft_light"
+                ]
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string"
+              },
+              "opacity": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "span": {
+                "default": [
+                  0.0,
+                  1.0
+                ],
+                "type": "array"
+              },
+              "stops": {
+                "default": [
+                  [
+                    0.0,
+                    "@sky_top"
+                  ],
+                  [
+                    0.6000000238418579,
+                    "@sky_mid"
+                  ],
+                  [
+                    1.0,
+                    "@horizon"
+                  ]
+                ],
+                "type": "array"
+              },
+              "type": {
+                "const": "sky"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "sky",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "blend": {
+                "default": "normal",
+                "enum": [
+                  "normal",
+                  "add",
+                  "screen",
+                  "multiply",
+                  "overlay",
+                  "soft_light"
+                ]
+              },
+              "color": {
+                "default": "@glow",
+                "type": "string"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string"
+              },
+              "opacity": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "radius": {
+                "default": 0.5,
+                "type": "number"
+              },
+              "squash": {
+                "default": 1.0,
+                "type": "number"
+              },
+              "strength": {
+                "default": 0.5,
+                "type": "number"
+              },
+              "type": {
+                "const": "glow"
+              },
+              "x": {
+                "default": 0.5,
+                "type": "number"
+              },
+              "y": {
+                "default": 0.6000000238418579,
+                "type": "number"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "glow",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "band_start": {
+                "default": 0.44999998807907104,
+                "type": "number"
+              },
+              "bands": {
+                "default": 0,
+                "type": "integer"
+              },
+              "blend": {
+                "default": "normal",
+                "enum": [
+                  "normal",
+                  "add",
+                  "screen",
+                  "multiply",
+                  "overlay",
+                  "soft_light"
+                ]
+              },
+              "color": {
+                "default": "@sun",
+                "type": "string"
+              },
+              "color_bottom": {},
+              "enabled": {
+                "type": "boolean"
+              },
+              "glow": {
+                "default": 4.0,
+                "type": "number"
+              },
+              "glow_color": {
+                "default": "@glow",
+                "type": "string"
+              },
+              "glow_strength": {
+                "default": 0.5,
+                "type": "number"
+              },
+              "id": {
+                "type": "string"
+              },
+              "opacity": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "radius": {
+                "default": 0.07999999821186066,
+                "type": "number"
+              },
+              "style": {
+                "default": "disc",
+                "type": "string"
+              },
+              "type": {
+                "const": "sun"
+              },
+              "x": {
+                "default": 0.5,
+                "type": "number"
+              },
+              "y": {
+                "default": 0.550000011920929,
+                "type": "number"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "sun",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "blend": {
+                "default": "normal",
+                "enum": [
+                  "normal",
+                  "add",
+                  "screen",
+                  "multiply",
+                  "overlay",
+                  "soft_light"
+                ]
+              },
+              "color": {
+                "default": "@highlight",
+                "type": "string"
+              },
+              "count": {
+                "default": 500,
+                "type": "integer"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "fade": {
+                "default": 0.6000000238418579,
+                "type": "number"
+              },
+              "id": {
+                "type": "string"
+              },
+              "opacity": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "seed": {
+                "default": 0,
+                "type": "integer"
+              },
+              "size": {
+                "default": 1.0,
+                "type": "number"
+              },
+              "twinkle": {
+                "default": 0.029999999329447746,
+                "type": "number"
+              },
+              "type": {
+                "const": "stars"
+              },
+              "y0": {
+                "default": 0.0,
+                "type": "number"
+              },
+              "y1": {
+                "default": 0.699999988079071,
+                "type": "number"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "stars",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "amplitude": {
+                "default": 0.20000000298023224,
+                "type": "number"
+              },
+              "blend": {
+                "default": "normal",
+                "enum": [
+                  "normal",
+                  "add",
+                  "screen",
+                  "multiply",
+                  "overlay",
+                  "soft_light"
+                ]
+              },
+              "color": {
+                "default": "@mid",
+                "type": "string"
+              },
+              "color_bottom": {},
+              "enabled": {
+                "type": "boolean"
+              },
+              "facet": {
+                "default": 0.05000000074505806,
+                "type": "number"
+              },
+              "gradient_depth": {
+                "default": 0.3499999940395355,
+                "type": "number"
+              },
+              "haze": {
+                "default": 0.0,
+                "type": "number"
+              },
+              "haze_color": {
+                "default": "@horizon",
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "light": {
+                "default": 0.3499999940395355,
+                "type": "number"
+              },
+              "light_x": {
+                "default": 0.5,
+                "type": "number"
+              },
+              "mist": {
+                "default": 0.0,
+                "type": "number"
+              },
+              "mist_color": {
+                "default": "@horizon",
+                "type": "string"
+              },
+              "mist_depth": {
+                "default": 0.25,
+                "type": "number"
+              },
+              "octaves": {
+                "default": 5,
+                "type": "integer"
+              },
+              "opacity": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "peak": {},
+              "rim": {
+                "default": 0.0,
+                "type": "number"
+              },
+              "rim_color": {
+                "default": "@glow",
+                "type": "string"
+              },
+              "roughness": {
+                "default": 0.5,
+                "type": "number"
+              },
+              "scale": {
+                "default": 0.6000000238418579,
+                "type": "number"
+              },
+              "seed": {
+                "default": 0,
+                "type": "integer"
+              },
+              "shade_color": {},
+              "shadow": {
+                "default": 0.0,
+                "type": "number"
+              },
+              "shadow_size": {
+                "default": 0.029999999329447746,
+                "type": "number"
+              },
+              "snow": {},
+              "style": {
+                "default": "smooth",
+                "type": "string"
+              },
+              "tile": {
+                "default": false,
+                "type": "boolean"
+              },
+              "type": {
+                "const": "ridge"
+              },
+              "y": {
+                "default": 0.699999988079071,
+                "type": "number"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "ridge",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "blend": {
+                "default": "normal",
+                "enum": [
+                  "normal",
+                  "add",
+                  "screen",
+                  "multiply",
+                  "overlay",
+                  "soft_light"
+                ]
+              },
+              "color": {
+                "default": "@water",
+                "type": "string"
+              },
+              "color_far": {
+                "default": "@horizon",
+                "type": "string"
+              },
+              "darken": {
+                "default": 0.25,
+                "type": "number"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "glitter": {
+                "default": 0.6000000238418579,
+                "type": "number"
+              },
+              "glitter_color": {
+                "default": "@sun",
+                "type": "string"
+              },
+              "glitter_width": {
+                "default": 1.0,
+                "type": "number"
+              },
+              "id": {
+                "type": "string"
+              },
+              "opacity": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "reflect": {
+                "default": 0.6499999761581421,
+                "type": "number"
+              },
+              "ripple": {
+                "default": 1.0,
+                "type": "number"
+              },
+              "scale": {
+                "default": 1.0,
+                "type": "number"
+              },
+              "seed": {
+                "default": 0,
+                "type": "integer"
+              },
+              "streaks": {
+                "default": 0.30000001192092896,
+                "type": "number"
+              },
+              "sun_x": {},
+              "type": {
+                "const": "water"
+              },
+              "waves": {
+                "default": 0.0,
+                "type": "number"
+              },
+              "y": {
+                "default": 0.699999988079071,
+                "type": "number"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "water",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "blend": {
+                "default": "normal",
+                "enum": [
+                  "normal",
+                  "add",
+                  "screen",
+                  "multiply",
+                  "overlay",
+                  "soft_light"
+                ]
+              },
+              "color": {
+                "default": "@highlight",
+                "type": "string"
+              },
+              "coverage": {
+                "default": 0.44999998807907104,
+                "type": "number"
+              },
+              "density": {
+                "default": 0.8999999761581421,
+                "type": "number"
+              },
+              "edge_glow": {
+                "default": 0.30000001192092896,
+                "type": "number"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "glow_color": {
+                "default": "@glow",
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "light_x": {
+                "default": 0.5,
+                "type": "number"
+              },
+              "light_y": {
+                "default": 0.6000000238418579,
+                "type": "number"
+              },
+              "opacity": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "scale": {
+                "default": 0.6000000238418579,
+                "type": "number"
+              },
+              "seed": {
+                "default": 0,
+                "type": "integer"
+              },
+              "shade": {
+                "default": "@sky_mid",
+                "type": "string"
+              },
+              "softness": {
+                "default": 0.11999999731779099,
+                "type": "number"
+              },
+              "stretch": {
+                "default": 3.0,
+                "type": "number"
+              },
+              "type": {
+                "const": "clouds"
+              },
+              "y0": {
+                "default": 0.10000000149011612,
+                "type": "number"
+              },
+              "y1": {
+                "default": 0.44999998807907104,
+                "type": "number"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "clouds",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "blend": {
+                "default": "normal",
+                "enum": [
+                  "normal",
+                  "add",
+                  "screen",
+                  "multiply",
+                  "overlay",
+                  "soft_light"
+                ]
+              },
+              "color": {
+                "default": "@accent",
+                "type": "string"
+              },
+              "color_top": {
+                "default": "@accent2",
+                "type": "string"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "height": {
+                "default": 0.30000001192092896,
+                "type": "number"
+              },
+              "id": {
+                "type": "string"
+              },
+              "intensity": {
+                "default": 1.0,
+                "type": "number"
+              },
+              "opacity": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "rays": {
+                "default": 0.6000000238418579,
+                "type": "number"
+              },
+              "ribbons": {
+                "default": 2,
+                "type": "integer"
+              },
+              "seed": {
+                "default": 0,
+                "type": "integer"
+              },
+              "sway": {
+                "default": 0.07999999821186066,
+                "type": "number"
+              },
+              "type": {
+                "const": "aurora"
+              },
+              "y": {
+                "default": 0.41999998688697815,
+                "type": "number"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "aurora",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "blend": {
+                "default": "normal",
+                "enum": [
+                  "normal",
+                  "add",
+                  "screen",
+                  "multiply",
+                  "overlay",
+                  "soft_light"
+                ]
+              },
+              "color": {
+                "default": "@horizon",
+                "type": "string"
+              },
+              "density": {
+                "default": 0.5,
+                "type": "number"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "from_bottom": {
+                "default": false,
+                "type": "boolean"
+              },
+              "height": {
+                "default": 0.07999999821186066,
+                "type": "number"
+              },
+              "id": {
+                "type": "string"
+              },
+              "opacity": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "seed": {
+                "default": 0,
+                "type": "integer"
+              },
+              "type": {
+                "const": "fog"
+              },
+              "wisps": {
+                "default": 0.4000000059604645,
+                "type": "number"
+              },
+              "y": {
+                "default": 0.699999988079071,
+                "type": "number"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "fog",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "blend": {
+                "default": "normal",
+                "enum": [
+                  "normal",
+                  "add",
+                  "screen",
+                  "multiply",
+                  "overlay",
+                  "soft_light"
+                ]
+              },
+              "color": {
+                "default": "@accent2",
+                "type": "string"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "floor": {
+                "default": "@ink",
+                "type": "string"
+              },
+              "floor_far": {
+                "default": "@sky_mid",
+                "type": "string"
+              },
+              "glow": {
+                "default": 0.6000000238418579,
+                "type": "number"
+              },
+              "id": {
+                "type": "string"
+              },
+              "opacity": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "spacing": {
+                "default": 1.0,
+                "type": "number"
+              },
+              "type": {
+                "const": "grid"
+              },
+              "width": {
+                "default": 1.2000000476837158,
+                "type": "number"
+              },
+              "y": {
+                "default": 0.6200000047683716,
+                "type": "number"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "grid",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "atmosphere": {
+                "default": "@accent2",
+                "type": "string"
+              },
+              "atmosphere_strength": {
+                "default": 0.6000000238418579,
+                "type": "number"
+              },
+              "bands": {
+                "default": 7.0,
+                "type": "number"
+              },
+              "blend": {
+                "default": "normal",
+                "enum": [
+                  "normal",
+                  "add",
+                  "screen",
+                  "multiply",
+                  "overlay",
+                  "soft_light"
+                ]
+              },
+              "colors": {
+                "default": [
+                  "@mid",
+                  "@accent",
+                  "@highlight"
+                ],
+                "type": "array"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string"
+              },
+              "light": {
+                "default": [
+                  -0.6000000238418579,
+                  -0.3499999940395355,
+                  0.699999988079071
+                ],
+                "type": "array"
+              },
+              "night": {
+                "default": "@shadow",
+                "type": "string"
+              },
+              "opacity": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "radius": {
+                "default": 0.2199999988079071,
+                "type": "number"
+              },
+              "rings": {},
+              "seed": {
+                "default": 0,
+                "type": "integer"
+              },
+              "turbulence": {
+                "default": 0.3499999940395355,
+                "type": "number"
+              },
+              "type": {
+                "const": "planet"
+              },
+              "x": {
+                "default": 0.6200000047683716,
+                "type": "number"
+              },
+              "y": {
+                "default": 0.44999998807907104,
+                "type": "number"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "planet",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "angle": {
+                "default": -25.0,
+                "type": "number"
+              },
+              "blend": {
+                "default": "normal",
+                "enum": [
+                  "normal",
+                  "add",
+                  "screen",
+                  "multiply",
+                  "overlay",
+                  "soft_light"
+                ]
+              },
+              "colors": {
+                "default": [
+                  "@glow",
+                  "@accent",
+                  "@accent2"
+                ],
+                "type": "array"
+              },
+              "dust": {
+                "default": 0.5,
+                "type": "number"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string"
+              },
+              "intensity": {
+                "default": 0.699999988079071,
+                "type": "number"
+              },
+              "length": {
+                "default": 0.8999999761581421,
+                "type": "number"
+              },
+              "opacity": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "scale": {
+                "default": 1.399999976158142,
+                "type": "number"
+              },
+              "seed": {
+                "default": 0,
+                "type": "integer"
+              },
+              "type": {
+                "const": "nebula"
+              },
+              "width": {
+                "default": 0.25,
+                "type": "number"
+              },
+              "x": {
+                "default": 0.4000000059604645,
+                "type": "number"
+              },
+              "y": {
+                "default": 0.5,
+                "type": "number"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "nebula",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "blend": {
+                "default": "normal",
+                "enum": [
+                  "normal",
+                  "add",
+                  "screen",
+                  "multiply",
+                  "overlay",
+                  "soft_light"
+                ]
+              },
+              "color": {
+                "default": "@near",
+                "type": "string"
+              },
+              "density": {
+                "default": 18.0,
+                "type": "number"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "height": {
+                "default": 0.11999999731779099,
+                "type": "number"
+              },
+              "id": {
+                "type": "string"
+              },
+              "jitter": {
+                "default": 0.6000000238418579,
+                "type": "number"
+              },
+              "opacity": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "seed": {
+                "default": 0,
+                "type": "integer"
+              },
+              "style": {
+                "default": "pine",
+                "type": "string"
+              },
+              "tile": {
+                "default": false,
+                "type": "boolean"
+              },
+              "type": {
+                "const": "forest"
+              },
+              "undulation": {
+                "default": 0.029999999329447746,
+                "type": "number"
+              },
+              "y": {
+                "default": 0.8500000238418579,
+                "type": "number"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "forest",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "blend": {
+                "default": "normal",
+                "enum": [
+                  "normal",
+                  "add",
+                  "screen",
+                  "multiply",
+                  "overlay",
+                  "soft_light"
+                ]
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "fit": {
+                "default": "contain",
+                "type": "string"
+              },
+              "glow": {
+                "default": 0.0,
+                "type": "number"
+              },
+              "glow_radius": {
+                "default": 20.0,
+                "type": "number"
+              },
+              "id": {
+                "type": "string"
+              },
+              "items": {
+                "default": [],
+                "type": "array"
+              },
+              "opacity": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "shadow": {},
+              "type": {
+                "const": "shapes"
+              },
+              "viewbox": {
+                "default": [
+                  1000.0,
+                  1000.0
+                ],
+                "type": "array"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "shapes",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "blend": {
+                "default": "normal",
+                "enum": [
+                  "normal",
+                  "add",
+                  "screen",
+                  "multiply",
+                  "overlay",
+                  "soft_light"
+                ]
+              },
+              "columns": {
+                "default": 4,
+                "type": "integer"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string"
+              },
+              "kinds": {
+                "default": [
+                  "grass",
+                  "stone",
+                  "water",
+                  "sand"
+                ],
+                "type": "array"
+              },
+              "opacity": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "seed": {
+                "default": 0,
+                "type": "integer"
+              },
+              "tile": {
+                "default": 128,
+                "type": "integer"
+              },
+              "type": {
+                "const": "tileset"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "tileset",
+            "type": "object"
+          },
+          {
+            "properties": {
+              "blend": {
+                "default": "normal",
+                "enum": [
+                  "normal",
+                  "add",
+                  "screen",
+                  "multiply",
+                  "overlay",
+                  "soft_light"
+                ]
+              },
+              "bounces": {
+                "default": 6,
+                "type": "integer"
+              },
+              "camera": {
+                "properties": {
+                  "aperture": {
+                    "default": 0.0,
+                    "type": "number"
+                  },
+                  "focus": {},
+                  "fov": {
+                    "default": 35.0,
+                    "type": "number"
+                  },
+                  "kind": {
+                    "default": "perspective",
+                    "type": "string"
+                  },
+                  "ortho_height": {
+                    "default": 6.0,
+                    "type": "number"
+                  },
+                  "position": {
+                    "default": [
+                      0.0,
+                      1.5,
+                      6.0
+                    ],
+                    "type": "array"
+                  },
+                  "shift_y": {
+                    "default": 0.0,
+                    "type": "number"
+                  },
+                  "target": {
+                    "default": [
+                      0.0,
+                      0.800000011920929,
+                      0.0
+                    ],
+                    "type": "array"
+                  },
+                  "up": {
+                    "default": [
+                      0.0,
+                      1.0,
+                      0.0
+                    ],
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              "clamp": {
+                "default": 6.0,
+                "type": "number"
+              },
+              "denoise": {
+                "default": true,
+                "type": "boolean"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "exposure": {
+                "default": 0.0,
+                "type": "number"
+              },
+              "fog": {},
+              "id": {
+                "type": "string"
+              },
+              "lights": {
+                "default": [],
+                "type": "array"
+              },
+              "materials": {
+                "properties": {},
+                "type": "object"
+              },
+              "objects": {
+                "default": [],
+                "type": "array"
+              },
+              "opacity": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "preview_spp": {
+                "default": 12,
+                "type": "integer"
+              },
+              "seed": {
+                "default": 0,
+                "type": "integer"
+              },
+              "sky": {
+                "properties": {
+                  "ground": {
+                    "default": "@ground",
+                    "type": "string"
+                  },
+                  "horizon": {
+                    "default": "@horizon",
+                    "type": "string"
+                  },
+                  "intensity": {
+                    "default": 1.0,
+                    "type": "number"
+                  },
+                  "kind": {
+                    "default": "physical",
+                    "type": "string"
+                  },
+                  "sun": {
+                    "default": true,
+                    "type": "boolean"
+                  },
+                  "sun_azimuth": {
+                    "default": 220.0,
+                    "type": "number"
+                  },
+                  "sun_color": {
+                    "default": "@sun",
+                    "type": "string"
+                  },
+                  "sun_elevation": {
+                    "default": 30.0,
+                    "type": "number"
+                  },
+                  "sun_intensity": {
+                    "default": 3.0,
+                    "type": "number"
+                  },
+                  "sun_size": {
+                    "default": 2.0,
+                    "type": "number"
+                  },
+                  "zenith": {
+                    "default": "@sky_top",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "spp": {
+                "default": 48,
+                "type": "integer"
+              },
+              "transparent": {
+                "default": false,
+                "type": "boolean"
+              },
+              "type": {
+                "const": "render3d"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "render3d",
+            "type": "object"
+          }
+        ]
+      },
+      "maxItems": 32,
+      "type": "array"
+    },
+    "lumen": {
+      "const": 1
+    },
+    "name": {
+      "type": "string"
+    },
+    "outputs": {
+      "items": {
+        "properties": {
+          "layers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          },
+          "transparent": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "layers"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "palette": {
+      "description": "palette name (lumen palette list) or {\"colors\":{role:hex}}",
+      "enum_hint": [
+        "alpine-morning",
+        "arctic-glass",
+        "bauhaus-classic",
+        "deep-cosmos",
+        "desert-gold",
+        "ember-dusk",
+        "forest-mist",
+        "golden-hour",
+        "lava-noir",
+        "midnight-teal",
+        "monochrome-ink",
+        "neon-synth",
+        "ocean-dusk",
+        "polar-aurora",
+        "retro-game",
+        "sakura-pastel"
+      ]
+    },
+    "palettes": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "post": {
+      "properties": {
+        "bloom": {
+          "default": 0.0,
+          "type": "number"
+        },
+        "bloom_radius": {
+          "default": 0.019999999552965164,
+          "type": "number"
+        },
+        "bloom_threshold": {
+          "default": 0.75,
+          "type": "number"
+        },
+        "contrast": {
+          "default": 0.0,
+          "type": "number"
+        },
+        "exposure": {
+          "default": 0.0,
+          "type": "number"
+        },
+        "grain": {
+          "default": 0.012000000104308128,
+          "type": "number"
+        },
+        "saturation": {
+          "default": 1.0,
+          "type": "number"
+        },
+        "tonemap": {
+          "default": "soft",
+          "type": "string"
+        },
+        "vignette": {
+          "default": 0.20000000298023224,
+          "type": "number"
+        },
+        "warmth": {
+          "default": 0.0,
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "size": {
+      "description": "WxH string, [w,h], or one of: phone, phone-hd, android, tablet, fhd, desktop, 4k, ultrawide, square, preview"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "transparent": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "layers"
+  ],
+  "title": "Lumen scene",
+  "type": "object"
+}

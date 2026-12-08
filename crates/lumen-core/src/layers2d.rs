@@ -214,12 +214,37 @@ fn splat(out: &mut Canvas, x: f32, y: f32, r: f32, c: Rgb, k: f32) {
 struct Profile {
     edge: Vec<f32>,
     n: Vec<f32>,
+    smooth_slope: Vec<f32>,
+}
+
+/// Mountain range silhouette: overlapping asymmetric peaks plus ridged detail.
+fn peaks_n(u: f32, seed: u32, period: i32, rough: f32, oct: u32) -> f32 {
+    let (cell, ncell) = if period > 0 {
+        let n = ((period as f32 / 0.55).round() as i32).max(1);
+        (period as f32 / n as f32, n)
+    } else {
+        (0.55, 0)
+    };
+    let ci = (u / cell).floor() as i32;
+    let mut m = 0.0f32;
+    for k in ci - 3..=ci + 3 {
+        let kk = if ncell > 0 { k.rem_euclid(ncell) } else { k };
+        let xi = (k as f32 + 0.2 + 0.6 * rand2(kk, 1, seed)) * cell;
+        let hi = 0.4 + 0.6 * rand2(kk, 2, seed);
+        let si = 1.3 + 1.3 * rand2(kk, 3, seed);
+        let a = rand2(kk, 4, seed);
+        let d = u - xi;
+        let v = hi - if d < 0.0 { -d * si * (0.75 + 0.5 * a) } else { d * si * (1.25 - 0.5 * a) };
+        m = m.max(v);
+    }
+    let det = (ridged(u * 4.0, 0.37, seed ^ 0x3c, oct.saturating_sub(1).max(1), 0.5, if period > 0 { period * 4 } else { 0 }) - 0.5) * 0.22 * rough;
+    (m + det).clamp(0.0, 1.3)
 }
 
 fn ridge_n(l: &Ridge, u: f32, seed: u32, period: i32) -> f32 {
     let oct = l.octaves.clamp(1, 8);
     match l.style.as_str() {
-        "jagged" | "lowpoly" => ridged(u, 0.37, seed, oct, l.roughness, period),
+        "jagged" | "lowpoly" => peaks_n(u, seed, period, l.roughness, oct),
         "dunes" => {
             let v = fbm_p(u * 0.7, 3.1, seed, 3, 0.5, period.max(0), 0);
             let ph = u * 1.3 + 0.45 * v;
@@ -252,7 +277,11 @@ fn ridge_profile(l: &Ridge, ctx: &Ctx, seed: u32) -> Profile {
         match &l.peak {
             Some(p) => {
                 let dx = (x - p.x * w) / h / p.width.max(0.01);
-                p.height * (-dx * dx).exp()
+                if l.style == "jagged" || l.style == "lowpoly" {
+                    p.height * (1.0 - dx.abs()).max(0.0).powf(1.15)
+                } else {
+                    p.height * (-dx * dx).exp()
+                }
             }
             None => 0.0,
         }
@@ -285,8 +314,18 @@ fn ridge_profile(l: &Ridge, ctx: &Ctx, seed: u32) -> Profile {
             *v = ridge_n(l, ucoord(px), seed, period) + peak(px);
         }
     }
-    let edge = n.iter().map(|v| l.y * h - l.amplitude * h * v).collect();
-    Profile { edge, n }
+    let edge: Vec<f32> = n.iter().map(|v| l.y * h - l.amplitude * h * v).collect();
+    // slope of a lightly smoothed silhouette: decides which side of each peak faces the light
+    let r = ((h * 0.03) as usize).max(1);
+    let wn = edge.len();
+    let smooth_slope = (0..wn)
+        .map(|i| {
+            let a = edge[i.saturating_sub(r)];
+            let b = edge[(i + r).min(wn - 1)];
+            (b - a) / ((i + r).min(wn - 1) - i.saturating_sub(r)).max(1) as f32
+        })
+        .collect();
+    Profile { edge, n, smooth_slope }
 }
 
 fn ridge(l: &Ridge, ctx: &Ctx, out: &mut Canvas, idx: u32) -> Result<(), String> {
@@ -368,18 +407,32 @@ fn ridge(l: &Ridge, ctx: &Ctx, out: &mut Canvas, idx: u32) -> Result<(), String>
                     let jy = (rand2(wi, j, seed ^ 0xb2) - 0.5) * 0.7;
                     ((i as f32 + 0.5 + jx) * facet, (j as f32 + 0.5 + jy) * facet)
                 };
-                // find which triangle of the 4 surrounding points: use cell of the shifted lattice
+                // locate the jittered-lattice triangle that really contains the pixel
                 let fx = gx - 0.5;
                 let fy = gy - 0.5;
                 let cx0 = fx.floor() as i32;
                 let cy0 = fy.floor() as i32;
                 let _ = (ix, iy);
-                let p00 = pt(cx0, cy0);
-                let p10 = pt(cx0 + 1, cy0);
-                let p01 = pt(cx0, cy0 + 1);
-                let p11 = pt(cx0 + 1, cy0 + 1);
-                let side = (p11.0 - p00.0) * (py - p00.1) - (p11.1 - p00.1) * (px - p00.0);
-                let tri = if side < 0.0 { [p00, p10, p11] } else { [p00, p11, p01] };
+                let inside = |t: &[(f32, f32); 3]| -> bool {
+                    let e = |a: (f32, f32), b: (f32, f32)| (b.0 - a.0) * (py - a.1) - (b.1 - a.1) * (px - a.0);
+                    let d0 = e(t[0], t[1]);
+                    let d1 = e(t[1], t[2]);
+                    let d2 = e(t[2], t[0]);
+                    (d0 >= 0.0 && d1 >= 0.0 && d2 >= 0.0) || (d0 <= 0.0 && d1 <= 0.0 && d2 <= 0.0)
+                };
+                let mut tri = [pt(cx0, cy0), pt(cx0 + 1, cy0), pt(cx0 + 1, cy0 + 1)];
+                'search: for dj in [0, -1, 1] {
+                    for di in [0, -1, 1] {
+                        let (c0, c1) = (cx0 + di, cy0 + dj);
+                        let (p00, p10, p01, p11) = (pt(c0, c1), pt(c0 + 1, c1), pt(c0, c1 + 1), pt(c0 + 1, c1 + 1));
+                        for t in [[p00, p10, p11], [p00, p11, p01]] {
+                            if inside(&t) {
+                                tri = t;
+                                break 'search;
+                            }
+                        }
+                    }
+                }
                 let amp = facet * 2.2;
                 let v3: Vec<[f32; 3]> = tri.iter().map(|p| [p.0, p.1, zf(p.0, p.1) * amp]).collect();
                 let a = [v3[1][0] - v3[0][0], v3[1][1] - v3[0][1], v3[1][2] - v3[0][2]];
@@ -390,7 +443,7 @@ fn ridge(l: &Ridge, ctx: &Ctx, out: &mut Canvas, idx: u32) -> Result<(), String>
                 }
                 let nl = (nrm[0] * nrm[0] + nrm[1] * nrm[1] + nrm[2] * nrm[2]).sqrt().max(1e-6);
                 let d = (nrm[0] * lv[0] + nrm[1] * lv[1] + nrm[2] * lv[2]) / nl;
-                lit = (d - 0.62) * 2.6 + slope.clamp(-1.0, 1.0) * dir * 0.4 * (-depth / (h * 0.05)).exp();
+                lit = (d - 0.62) * 2.6 + slope.clamp(-1.0, 1.0) * dir * 0.25 * (-depth / (h * 0.02)).exp();
             } else if l.style == "dunes" {
                 let sx = ((px + depth * 0.8).clamp(0.0, w - 2.0)) as usize;
                 let s2 = prof.edge[(sx + 1).min(ctx.w - 1)] - prof.edge[sx.saturating_sub(1)];
@@ -411,17 +464,17 @@ fn ridge(l: &Ridge, ctx: &Ctx, out: &mut Canvas, idx: u32) -> Result<(), String>
             }
         }
         if let Some((s, sc)) = &snow {
-            // snow above an (irregular) altitude line, thinner on steep gullies
-            let alt = (l.y * h - py) / (l.amplitude * h).max(1.0);
-            let wob = fbm(px / h * 14.0, py / h * 14.0, seed ^ 0x51, 3, 0.5) * 0.12;
-            let gully = (zf(px, py) - 0.5) * 0.5;
-            let line = s.line + wob - gully * s.amount.min(2.0) * 0.6;
-            let m = (((alt - line) * l.amplitude * h * 0.25 * s.amount) + 0.5).clamp(0.0, 1.0);
-            if m > 0.0 {
-                let gx = zf(px + 2.0, py) - zf(px - 2.0, py);
-                let sl = (gx * dir * 8.0 + (slope * dir).clamp(-1.0, 1.0) * (-depth / (h * 0.03)).exp()).clamp(-1.0, 1.0);
-                let lit_snow = if sl >= 0.0 { *sc } else { sc.mix(shade_c, 0.25 + 0.35 * (-sl)) };
-                c = c.mix(lit_snow, m);
+            // snow caps that follow the silhouette, thick at the peaks, jagged lower edge, two-tone
+            let n = prof.n[x];
+            if n > s.line {
+                let reach = (n - s.line) * l.amplitude * h * 0.7 * s.amount;
+                let jag = 0.7 + 0.6 * (0.5 + 0.5 * fbm(px / h * 22.0, depth / h * 4.0, seed ^ 0x51, 3, 0.55));
+                let m = (reach * jag - depth + 0.5).clamp(0.0, 1.0);
+                if m > 0.0 {
+                    let sl = (prof.smooth_slope[x] * dir * 3.0).clamp(-1.0, 1.0);
+                    let lit_snow = sc.mix(sc.mix(shade_c, 0.45), smoothstep(0.1, -0.1, sl));
+                    c = c.mix(lit_snow, m);
+                }
             }
         }
         if l.rim > 0.0 {
@@ -566,14 +619,10 @@ fn aurora(l: &Aurora, ctx: &Ctx, out: &mut Canvas, idx: u32) -> Result<(), Strin
             let base = (l.y - k as f32 * 0.07) * h
                 + l.sway * h * (fbm(u * 0.9 + k as f32 * 7.0, 1.3, ks, 3, 0.5) * 1.6 + (u * 1.3 + k as f32).sin() * 0.4);
             let hgt = (base - py) / (l.height * h * (1.0 - k as f32 * 0.2));
-            if hgt < -0.4 {
+            if hgt < -0.15 {
                 continue;
             }
-            let prof = if hgt >= 0.0 {
-                (-hgt * 2.4).exp() * smoothstep(-0.02, 0.06, hgt)
-            } else {
-                (hgt * 9.0).exp() * 0.35
-            };
+            let prof = (-hgt.max(0.0) * 2.4).exp() * smoothstep(-0.12, 0.12, hgt);
             let warp = fbm(u * 1.4, py / h * 0.25, ks ^ 0x9, 2, 0.5) * 0.18;
             let ray = 0.5 + 0.5 * fbm((u + warp) * 55.0, py / h * 0.35, ks ^ 0x5, 2, 0.5);
             let rays = 1.0 - l.rays + l.rays * ray * ray * 1.8;

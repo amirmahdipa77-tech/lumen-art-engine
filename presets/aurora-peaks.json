@@ -51,8 +51,8 @@
   },
   {
    "type": "aurora",
-   "y": 0.4,
-   "height": 0.34,
+   "y": 0.6,
+   "height": 0.45,
    "color": "@accent",
    "color_top": "@accent2",
    "intensity": 0.95,
@@ -71,9 +71,9 @@
    "light": 0.55,
    "light_x": 0.3,
    "snow": {
-    "line": 0.4,
-    "color": "mix(@ground,@accent,0.12)",
-    "amount": 1.2
+    "line": 0.55,
+    "color": "mix(@ground,@accent,0.1)",
+    "amount": 0.9
    },
    "haze": 0.15,
    "haze_color": "@horizon",
@@ -95,9 +95,9 @@
     "width": 0.16
    },
    "snow": {
-    "line": 0.35,
+    "line": 0.6,
     "color": "@ground",
-    "amount": 1.4
+    "amount": 0.8
    },
    "seed": 32
   },

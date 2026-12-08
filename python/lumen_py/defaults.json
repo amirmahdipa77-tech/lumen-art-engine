@@ -1,0 +1,278 @@
+{
+ "fill": {
+  "color": "@sky_top"
+ },
+ "sky": {
+  "span": [
+   0.0,
+   1.0
+  ],
+  "stops": [
+   [
+    0.0,
+    "@sky_top"
+   ],
+   [
+    0.6000000238418579,
+    "@sky_mid"
+   ],
+   [
+    1.0,
+    "@horizon"
+   ]
+  ]
+ },
+ "glow": {
+  "color": "@glow",
+  "radius": 0.5,
+  "squash": 1.0,
+  "strength": 0.5,
+  "x": 0.5,
+  "y": 0.6000000238418579
+ },
+ "sun": {
+  "band_start": 0.44999998807907104,
+  "bands": 0,
+  "color": "@sun",
+  "color_bottom": null,
+  "glow": 4.0,
+  "glow_color": "@glow",
+  "glow_strength": 0.5,
+  "radius": 0.07999999821186066,
+  "style": "disc",
+  "x": 0.5,
+  "y": 0.550000011920929
+ },
+ "stars": {
+  "color": "@highlight",
+  "count": 500,
+  "fade": 0.6000000238418579,
+  "seed": 0,
+  "size": 1.0,
+  "twinkle": 0.029999999329447746,
+  "y0": 0.0,
+  "y1": 0.699999988079071
+ },
+ "ridge": {
+  "amplitude": 0.20000000298023224,
+  "color": "@mid",
+  "color_bottom": null,
+  "facet": 0.05000000074505806,
+  "gradient_depth": 0.3499999940395355,
+  "haze": 0.0,
+  "haze_color": "@horizon",
+  "light": 0.3499999940395355,
+  "light_x": 0.5,
+  "mist": 0.0,
+  "mist_color": "@horizon",
+  "mist_depth": 0.25,
+  "octaves": 5,
+  "peak": null,
+  "rim": 0.0,
+  "rim_color": "@glow",
+  "roughness": 0.5,
+  "scale": 0.6000000238418579,
+  "seed": 0,
+  "shade_color": null,
+  "shadow": 0.0,
+  "shadow_size": 0.029999999329447746,
+  "snow": null,
+  "style": "smooth",
+  "tile": false,
+  "y": 0.699999988079071
+ },
+ "water": {
+  "color": "@water",
+  "color_far": "@horizon",
+  "darken": 0.25,
+  "glitter": 0.6000000238418579,
+  "glitter_color": "@sun",
+  "glitter_width": 1.0,
+  "reflect": 0.6499999761581421,
+  "ripple": 1.0,
+  "scale": 1.0,
+  "seed": 0,
+  "streaks": 0.30000001192092896,
+  "sun_x": null,
+  "waves": 0.0,
+  "y": 0.699999988079071
+ },
+ "clouds": {
+  "color": "@highlight",
+  "coverage": 0.44999998807907104,
+  "density": 0.8999999761581421,
+  "edge_glow": 0.30000001192092896,
+  "glow_color": "@glow",
+  "light_x": 0.5,
+  "light_y": 0.6000000238418579,
+  "scale": 0.6000000238418579,
+  "seed": 0,
+  "shade": "@sky_mid",
+  "softness": 0.11999999731779099,
+  "stretch": 3.0,
+  "y0": 0.10000000149011612,
+  "y1": 0.44999998807907104
+ },
+ "aurora": {
+  "color": "@accent",
+  "color_top": "@accent2",
+  "height": 0.30000001192092896,
+  "intensity": 1.0,
+  "rays": 0.6000000238418579,
+  "ribbons": 2,
+  "seed": 0,
+  "sway": 0.07999999821186066,
+  "y": 0.41999998688697815
+ },
+ "fog": {
+  "color": "@horizon",
+  "density": 0.5,
+  "from_bottom": false,
+  "height": 0.07999999821186066,
+  "seed": 0,
+  "wisps": 0.4000000059604645,
+  "y": 0.699999988079071
+ },
+ "grid": {
+  "color": "@accent2",
+  "floor": "@ink",
+  "floor_far": "@sky_mid",
+  "glow": 0.6000000238418579,
+  "spacing": 1.0,
+  "width": 1.2000000476837158,
+  "y": 0.6200000047683716
+ },
+ "planet": {
+  "atmosphere": "@accent2",
+  "atmosphere_strength": 0.6000000238418579,
+  "bands": 7.0,
+  "colors": [
+   "@mid",
+   "@accent",
+   "@highlight"
+  ],
+  "light": [
+   -0.6000000238418579,
+   -0.3499999940395355,
+   0.699999988079071
+  ],
+  "night": "@shadow",
+  "radius": 0.2199999988079071,
+  "rings": null,
+  "seed": 0,
+  "turbulence": 0.3499999940395355,
+  "x": 0.6200000047683716,
+  "y": 0.44999998807907104
+ },
+ "nebula": {
+  "angle": -25.0,
+  "colors": [
+   "@glow",
+   "@accent",
+   "@accent2"
+  ],
+  "dust": 0.5,
+  "intensity": 0.699999988079071,
+  "length": 0.8999999761581421,
+  "scale": 1.399999976158142,
+  "seed": 0,
+  "width": 0.25,
+  "x": 0.4000000059604645,
+  "y": 0.5
+ },
+ "forest": {
+  "color": "@near",
+  "density": 18.0,
+  "height": 0.11999999731779099,
+  "jitter": 0.6000000238418579,
+  "seed": 0,
+  "style": "pine",
+  "tile": false,
+  "undulation": 0.029999999329447746,
+  "y": 0.8500000238418579
+ },
+ "shapes": {
+  "fit": "contain",
+  "glow": 0.0,
+  "glow_radius": 20.0,
+  "items": [],
+  "shadow": null,
+  "viewbox": [
+   1000.0,
+   1000.0
+  ]
+ },
+ "tileset": {
+  "columns": 4,
+  "kinds": [
+   "grass",
+   "stone",
+   "water",
+   "sand"
+  ],
+  "seed": 0,
+  "tile": 128
+ },
+ "render3d": {
+  "bounces": 6,
+  "camera": {
+   "aperture": 0.0,
+   "focus": null,
+   "fov": 35.0,
+   "kind": "perspective",
+   "ortho_height": 6.0,
+   "position": [
+    0.0,
+    1.5,
+    6.0
+   ],
+   "shift_y": 0.0,
+   "target": [
+    0.0,
+    0.800000011920929,
+    0.0
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "clamp": 6.0,
+  "denoise": true,
+  "exposure": 0.0,
+  "fog": null,
+  "lights": [],
+  "materials": {},
+  "objects": [],
+  "preview_spp": 12,
+  "seed": 0,
+  "sky": {
+   "ground": "@ground",
+   "horizon": "@horizon",
+   "intensity": 1.0,
+   "kind": "physical",
+   "sun": true,
+   "sun_azimuth": 220.0,
+   "sun_color": "@sun",
+   "sun_elevation": 30.0,
+   "sun_intensity": 3.0,
+   "sun_size": 2.0,
+   "zenith": "@sky_top"
+  },
+  "spp": 48,
+  "transparent": false
+ },
+ "post": {
+  "bloom": 0.0,
+  "bloom_radius": 0.019999999552965164,
+  "bloom_threshold": 0.75,
+  "contrast": 0.0,
+  "exposure": 0.0,
+  "grain": 0.012000000104308128,
+  "saturation": 1.0,
+  "tonemap": "soft",
+  "vignette": 0.20000000298023224,
+  "warmth": 0.0
+ }
+}
