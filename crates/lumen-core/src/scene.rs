@@ -95,6 +95,10 @@ pub enum LayerKind {
     Tileset(Tileset),
     Scenery(crate::game::env::Scenery),
     LightShafts(crate::game::env::Shafts),
+    TerrainTiles(crate::game::terrain::TerrainTiles),
+    TopdownTiles(crate::game::topdown::TopdownTiles),
+    Icons(crate::game::icons::Icons),
+    UiKit(crate::game::ui::UiKit),
     Render3d(Box<crate::tracer::Scene3d>),
 }
 
@@ -119,6 +123,10 @@ impl LayerKind {
             LayerKind::Tileset(_) => "tileset",
             LayerKind::Scenery(_) => "scenery",
             LayerKind::LightShafts(_) => "light_shafts",
+            LayerKind::TerrainTiles(_) => "terrain_tiles",
+            LayerKind::TopdownTiles(_) => "topdown_tiles",
+            LayerKind::Icons(_) => "icons",
+            LayerKind::UiKit(_) => "ui_kit",
             LayerKind::Render3d(_) => "render3d",
         }
     }

@@ -173,6 +173,24 @@ fn point_light(pls: &[PointLight], x: f32, y: f32, n: [f32; 3], w: f32, tile: bo
     acc
 }
 
+/// In-air scatter around point lights (glow pools that do not depend on surface colour).
+fn light_pool(pls: &[PointLight], x: f32, y: f32, w: f32, tile: bool) -> Rgb {
+    let mut acc = Rgb::BLACK;
+    for p in pls {
+        let mut dx = p.x - x;
+        if tile {
+            dx -= (dx / w).round() * w;
+        }
+        let dy = p.y - y;
+        let d2 = (dx * dx + dy * dy) / (p.radius * p.radius);
+        if d2 > 4.0 {
+            continue;
+        }
+        acc = acc.add(p.color.scale((-d2 * 2.5).exp() * 0.045));
+    }
+    acc
+}
+
 // ------------------------------------------------------------------------------------------------
 // objects
 
@@ -219,16 +237,16 @@ impl Crown {
         let nm = 2 + rng.int(2);
         let mut masses = vec![];
         for m in 0..nm {
-            let ox = if m == 0 { 0.0 } else { rng.range(-0.55, 0.55) };
-            let oy = if m == 0 { 0.1 } else { rng.range(-0.45, 0.2) };
-            let s = if m == 0 { 0.75 } else { rng.range(0.45, 0.62) };
+            let ox = if m == 0 { 0.0 } else { rng.range(-0.4, 0.4) };
+            let oy = if m == 0 { 0.08 } else { rng.range(-0.35, 0.12) };
+            let s = if m == 0 { 0.8 } else { rng.range(0.5, 0.65) };
             masses.push(([cc[0] + ox * cr[0], cc[1] + oy * cr[1]], [cr[0] * s, cr[1] * s]));
         }
         for (mc, mr) in &masses {
             let n = 6 + rng.int(4);
             for i in 0..n {
                 let ang = rng.range(0.0, std::f32::consts::TAU);
-                let rad = if i < 2 { rng.range(0.0, 0.3) } else { rng.range(0.5, 0.95) };
+                let rad = if i < 2 { rng.range(0.0, 0.25) } else { rng.range(0.4, 0.78) };
                 let px = mc[0] + ang.cos() * rad * mr[0];
                 let py = mc[1] + ang.sin() * rad * mr[1];
                 let r = mr[0].min(mr[1]) * if i < 2 { rng.range(0.6, 0.75) } else { rng.range(0.34, 0.52) };
@@ -815,8 +833,9 @@ impl Obj for Spike {
             return None;
         }
         let t = clamp01((y - self.y0) / (self.y1 - self.y0));
-        let lump = 1.0 + 0.18 * noise(y / (14.0 * self.u), self.x * 0.01, self.seed) + 0.06 * noise(y / (4.0 * self.u), 3.0, self.seed);
-        let hw = (self.w0 + (self.w1 - self.w0) * t.powf(0.9)) * lump;
+        let lump = 1.0 + 0.12 * noise(y / (26.0 * self.u), self.x * 0.01, self.seed) + 0.025 * noise(y / (7.0 * self.u), 3.0, self.seed);
+        let flare = 1.0 + 0.6 * (-(t / 0.08)).exp();
+        let hw = (self.w0 + (self.w1 - self.w0) * t.powf(0.75)) * lump * flare;
         let cx = self.x + noise(y / (60.0 * self.u), 1.0, self.seed ^ 9) * self.w0 * 0.25;
         let s = (x - cx).abs() - hw;
         let a = cov(s).min(cov(lo - y)).min(cov(y - hi)).max(0.0);
@@ -826,11 +845,17 @@ impl Obj for Spike {
             return None;
         }
         let uu = ((x - cx) / hw).clamp(-1.0, 1.0);
+        // three soft facets across the column read as carved stone
+        let q = uu * 1.5;
+        let fq = (q + 1.5).floor() - 1.5;
+        let uf = ((fq + 0.5 + (smoothstep(0.4, 0.6, q - fq) - 0.5)) / 1.5).clamp(-1.0, 1.0);
+        let uu = uu * 0.4 + uf * 0.6;
         let n = norm3([uu, -0.15, (1.0 - uu * uu).max(0.0).sqrt()]);
-        let bands = 0.92 + 0.08 * (y / (9.0 * self.u) + noise(x / (8.0 * self.u), y / (20.0 * self.u), self.seed) * 2.0).sin();
+        let bands = 0.9 + 0.1 * (y / (11.0 * self.u) + noise(x / (10.0 * self.u), y / (30.0 * self.u), self.seed) * 2.0).sin();
         let alb = self.albedo.scale(bands);
         let mut c = self.lit.shade(alb, n, 0.75 + 0.25 * (1.0 - uu.abs()), 1.0);
-        c = c.add(alb.mul(point_light(&self.pl, x, y, n, self.w, self.tile)));
+        c = c.add(alb.mul(point_light(&self.pl, x, y, n, self.w, self.tile)).scale(1.4));
+        c = c.add(light_pool(&self.pl, x, y, self.w, self.tile));
         let rim_e = smoothstep(-3.0 * self.u, 0.0, s);
         c = c.add(self.lit.color.mul(alb).scale(self.lit.rim_light(n, rim_e) * 0.8));
         if self.sil > 0.0 {
@@ -1641,14 +1666,17 @@ fn cave_back(l: &Scenery, ctx: &Ctx, env: &Env, out: &mut Canvas) -> Result<(), 
     let focus = l.focus * env.w;
     let (w, h) = (env.w, env.h);
     let u = env.u;
-    // two ranks of columns (far = hazier)
-    let mut ranks: Vec<Vec<(f32, f32, f32)>> = vec![];
+    // two ranks of hanging and rising formations (far = hazier); a few meet as columns
+    let mut ranks: Vec<Vec<(f32, f32, f32, f32, f32)>> = vec![];
     let mut rng = Rng::new(seed, 11);
     for r in 0..2 {
         let mut v = vec![];
-        let xs = place_along(&mut rng, w, h * 0.18, h * 0.55, &|x| smoothstep(0.05, 0.22, env.dx(x, focus).abs() / w) * 0.9);
+        let xs = place_along(&mut rng, w, h * 0.1, h * 0.3, &|x| 0.6 + 0.3 * smoothstep(0.02, 0.1, env.dx(x, focus).abs() / w));
         for x in xs {
-            v.push((x, h * rng.range(0.05, 0.09) * (1.0 + r as f32 * 0.4), rng.range(0.0, 1.0)));
+            let join = false;
+            let top_len = if join { 0.55 } else { rng.range(0.12, 0.35) } * h;
+            let bot_len = if join { 0.55 } else { rng.range(0.1, 0.3) } * h;
+            v.push((x, h * rng.range(0.035, 0.06) * (1.0 + r as f32 * 0.3), top_len, bot_len, rng.f()));
         }
         ranks.push(v);
     }
@@ -1657,30 +1685,52 @@ fn cave_back(l: &Scenery, ctx: &Ctx, env: &Env, out: &mut Canvas) -> Result<(), 
         let y = yi as f32 + 0.5;
         let fy = y / h;
         let dxf = env.dx(x, focus) / h;
-        let g = (-(dxf * dxf * 2.2 + (fy - 0.55).powi(2) * 5.0)).exp();
-        let mut c = top.lerp(haze, 0.25 + 0.35 * fy).lerp(em.mix(haze, 0.5), g * 0.75);
-        for (ri, rank) in ranks.iter().enumerate() {
-            let k = if ri == 0 { 0.7 } else { 0.45 };
-            for (cx, hw0, ph) in rank {
+        let g = (-(dxf * dxf * 1.6 + (fy - 0.58).powi(2) * 4.0)).exp();
+        // distant chamber seen through an irregular opening in the back wall
+        let ang = (fy - 0.55).atan2(dxf);
+        let edge_n = noise(ang.cos() * 1.8, ang.sin() * 1.8, seed ^ 21) * 0.12 + noise(ang.cos() * 6.0, ang.sin() * 6.0, seed ^ 22) * 0.04;
+        let open_d = ((dxf / 0.62).powi(2) + ((fy - 0.52) / 0.42).powi(2)).sqrt() - 1.0 - edge_n;
+        let open = smoothstep(0.02, -0.02, open_d);
+        let mut c = top.lerp(haze, (smoothstep(0.0, 0.7, fy) * 0.45 + 0.15) * (0.4 + 0.6 * g)).lerp(top, smoothstep(0.85, 1.0, fy) * 0.4);
+        c = c.add(em.mix(haze, 0.3).scale(g * g * 0.5 + g * 0.12));
+        for (ri, rank) in ranks.iter().enumerate().rev() {
+            let k = if ri == 1 { 0.78 } else { 0.55 };
+            for (cx, hw0, tl, bl, ph) in rank {
                 let ddx = env.dx(x, *cx);
-                if ddx.abs() > hw0 * 3.0 {
+                if ddx.abs() > hw0 * 2.0 {
                     continue;
                 }
-                // column narrowing in the middle (stalactite meets stalagmite)
-                let pinch = 0.35 + 0.65 * ((fy - 0.45 - ph * 0.1) * 2.2).powi(2).min(1.0);
-                let hw = hw0 * pinch * (1.0 + 0.15 * noise(y / (30.0 * u), *cx, seed ^ 3));
+                let wob = 1.0 + 0.1 * noise(y / (40.0 * u), *cx * 0.01, seed ^ 3);
+                // hanging part
+                let t1 = clamp01(y / tl);
+                let hw1 = if y < *tl { hw0 * (1.0 - t1).powf(0.8) * wob } else { -1.0 };
+                // rising part
+                let t2 = clamp01((h - y) / bl);
+                let hw2 = if y > h - bl { hw0 * 1.3 * (1.0 - t2).powf(0.8) * wob } else { -1.0 };
+                let hw = hw1.max(hw2);
+                if hw <= 0.0 {
+                    continue;
+                }
                 let a = cov(ddx.abs() - hw);
                 if a <= 0.0 {
                     continue;
                 }
                 let uu = (ddx / hw).clamp(-1.0, 1.0);
                 let toward = -(env.dx(x, focus)).signum();
-                let rim = smoothstep(0.55, 1.0, uu * toward) * g.max(0.15);
-                let col = rock.scale(0.35).lerp(haze, k).add(em.scale(rim * 0.5));
+                let rim = smoothstep(0.5, 1.0, uu * toward) * (0.2 + g);
+                let col = rock.scale(0.5 + 0.1 * ph).lerp(top.lerp(haze, 0.5), k).add(em.scale(rim * 0.35));
                 c = c.lerp(col, a);
             }
         }
-        // soft light pool on the ground
+        // back wall: large dark slabs, faceted, catching the chamber light on their rims
+        let (f1, f2, id) = voronoi_p(x / (h * 0.11), y / (h * 0.085), seed ^ 23, ((w / (h * 0.11)).round() as i32).max(1), 0.85);
+        let cell = (id & 255) as f32 / 255.0;
+        let crack = smoothstep(0.0, 0.07, f2 - f1);
+        let facing = clamp01(0.5 + 0.5 * ((cell * 6.28).cos() * -dxf.signum()));
+        let wall = top.lerp(rock.scale(0.55), 0.35 + 0.15 * cell).add(em.mix(haze, 0.5).scale(0.06 * facing * (0.3 + g))).scale(0.78 + 0.22 * crack);
+        let rimlit = smoothstep(-0.06, 0.0, open_d) * smoothstep(0.03, 0.0, open_d);
+        let wall = wall.add(em.scale(rimlit * 0.25 * (0.4 + g)));
+        c = wall.lerp(c, open);
         super::px(c, 1.0)
     });
     Ok(())
@@ -1709,14 +1759,14 @@ fn cave(l: &Scenery, ctx: &Ctx, env: &Env, out: &mut Canvas) -> Result<Canvas, S
     // decide crystal sites first (they are the light sources)
     let site_xs = place_along(&mut rng, w, hh * 0.6, hh * 2.2, &|x| dens(x) * 0.8);
     for x in &site_xs {
-        let col = if rng.f() < 0.72 { em } else { acc };
+        let col = if rng.f() < 0.72 || kind == "cave_ceiling" { em } else { acc };
         let size = hh * rng.range(0.22, 0.4);
         let (by, up) = match kind {
-            "cave_ceiling" => (h * rng.range(0.0, 0.08), -1.0),
+            "cave_ceiling" => (h * 0.05 + env.nx(*x, 3.0, 0.7, env.seed ^ 17, 3) * h * 0.04 - 4.0 * u, -1.0),
             _ => (floor + 3.0 * u, 1.0),
         };
         crystals.push((*x, by, size, up, col, rng.next() as u32));
-        lights.push(PointLight { x: *x, y: by - up * size * 0.5, color: col.scale(1.6), radius: size * 2.4 });
+        lights.push(PointLight { x: *x, y: by - up * size * 0.45, color: col.scale(1.9), radius: size * 3.0 });
     }
     let pl = Arc::new(lights);
     match kind {
@@ -1736,22 +1786,25 @@ fn cave(l: &Scenery, ctx: &Ctx, env: &Env, out: &mut Canvas) -> Result<Canvas, S
                     return [0.0; 4];
                 }
                 let f = fbm(x / (40.0 * u), y / (10.0 * u), 77, 3, 0.5);
-                let n = if d < 5.0 * u { [0.0, -0.9, 0.45] } else { norm3([0.0, 0.1, 1.0]) };
-                let alb = dirt.scale(0.85 + 0.2 * f);
+                let f2 = fbm(x / (9.0 * u), y / (6.0 * u), 78, 2, 0.5);
+                let lip = smoothstep(7.0 * u, 0.0, d);
+                let n = norm3([f2 * 0.4, -0.95 * lip + 0.15 * (1.0 - lip), 0.4 + 0.6 * (1.0 - lip)]);
+                let alb = dirt.scale(0.8 + 0.25 * f + 0.1 * f2).lerp(rock.scale(0.9), lip * 0.6);
                 let ao = 1.0 - 0.6 * smoothstep(0.0, h * 0.3, d);
                 let mut c = lit.shade(alb, n, ao, 1.0);
                 c = c.add(alb.mul(point_light(&plc, x, y, n, wv, tile)).scale(1.0 - smoothstep(0.0, h * 0.25, d) * 0.7));
+                c = c.add(light_pool(&plc, x, y, wv, tile).scale(1.0 - smoothstep(0.0, h * 0.15, d)));
                 super::px(c, a)
             });
             if kind == "cave_rocks" {
                 let xs = place_along(&mut rng, w, hh * 0.35, hh * 1.1, &dens);
                 for x in xs {
-                    let top = floor - hh * rng.range(0.5, 1.0);
-                    let w0 = hh * rng.range(0.1, 0.18);
+                    let top = floor - hh * rng.range(0.35, 0.85);
+                    let w0 = hh * rng.range(0.1, 0.17);
                     objs.push(Box::new(Spike::new(rng.next() as u32, x, floor + 4.0 * u, top, w0, w0 * 0.12, rock, lit, pl.clone(), u, w, env.tile)));
                     // hanging partner from the ceiling
                     if rng.f() < 0.7 {
-                        let len = hh * rng.range(0.4, 0.9);
+                        let len = hh * rng.range(0.25, 0.55);
                         objs.push(Box::new(Spike::new(rng.next() as u32, x + rng.range(-0.3, 0.3) * w0, -4.0 * u, len, w0 * 1.2, w0 * 0.1, rock, lit, pl.clone(), u, w, env.tile)));
                     }
                 }
@@ -2009,4 +2062,26 @@ fn clouds(l: &Scenery, ctx: &Ctx, env: &Env, out: &mut Canvas) -> Result<(), Str
     }
     draw(out, &objs, env.tile);
     Ok(())
+}
+
+pub fn flower(x: f32, base: f32, h: f32, r: f32, col: Rgb, stem: Rgb, lit: Lit) -> Flower {
+    Flower { x, base, h, r, col, stem, lit, bb: [x - r * 2.0, base - h - r * 2.0, x + r * 2.0 + h * 0.4, base + 2.0] }
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn mushroom(x: f32, base: f32, h: f32, r: f32, cap: Rgb, stem: Rgb, glow: Option<Rgb>, emit: bool, lit: Lit, u: f32, lean: f32) -> Mushroom {
+    Mushroom { x, base, h, r, cap, stem, glow, emit, lit, u, bb: [x - r * 1.4, base - h - r, x + r * 1.4 + h * 0.3, base + 2.0], lean }
+}
+
+/// Soft cast shadow + contact occlusion for one footprint, as a dark semi-transparent canvas.
+pub fn contact_shadow(f: Foot, w: usize, h: usize, lit: &Lit, u: f32) -> Canvas {
+    let env = Env { w: w as f32, h: h as f32, u, lit: *lit, seed: 0, tile: false };
+    let m = shadow_mask(&env, &[f], w, h);
+    let mut out = Canvas::new(w, h);
+    let c = lit.shadow_color.scale(0.6);
+    for (o, s) in out.px.iter_mut().zip(m.px.iter()) {
+        let a = (s[3] * 0.7).min(0.85);
+        *o = super::px(c, a);
+    }
+    out
 }

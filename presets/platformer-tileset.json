@@ -1,0 +1,15 @@
+{
+  "lumen": 1,
+  "name": "platformer-tileset",
+  "description": "Side-view platformer terrain: seamless 9-slice/autotile set (tops, sides, corners, inner corners, floating platform pieces, centre variants) with grass caps, lit rims and occlusion, plus decoration sprites and a level preview",
+  "tags": ["game", "tiles", "tileset", "platformer", "autotile", "9-slice", "terrain", "seamless", "2d", "lighting"],
+  "palette": "retro-game",
+  "palettes": ["retro-game"],
+  "seed": 3,
+  "light": {"angle": 125, "elevation": 40, "color": "#fff1d2", "intensity": 1.05, "ambient": "#9cc6ff", "ambient_strength": 0.4, "bounce": "#c9a66b", "bounce_strength": 0.12, "rim": 0.55, "shadow": 0.55, "shadow_color": "#1b2340", "ao": 0.65},
+  "transparent": true,
+  "layers": [
+    {"type": "terrain_tiles", "id": "tiles", "tile": 128, "material": "grass", "seed": 1}
+  ],
+  "post": {"vignette": 0.0, "grain": 0.0, "tonemap": "none"}
+}

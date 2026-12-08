@@ -32,6 +32,10 @@ fn default_keys(t: &str) -> Option<Vec<String>> {
         "tileset" => serde_json::to_value(Tileset::default()),
         "scenery" => serde_json::to_value(crate::game::env::Scenery::default()),
         "light_shafts" => serde_json::to_value(crate::game::env::Shafts::default()),
+        "terrain_tiles" => serde_json::to_value(crate::game::terrain::TerrainTiles::default()),
+        "topdown_tiles" => serde_json::to_value(crate::game::topdown::TopdownTiles::default()),
+        "icons" => serde_json::to_value(crate::game::icons::Icons::default()),
+        "ui_kit" => serde_json::to_value(crate::game::ui::UiKit::default()),
         "render3d" => serde_json::to_value(crate::tracer::Scene3d::default()),
         _ => return None,
     }
@@ -40,7 +44,7 @@ fn default_keys(t: &str) -> Option<Vec<String>> {
 }
 
 pub const LAYER_TYPES: &[&str] = &[
-    "fill", "sky", "glow", "sun", "stars", "ridge", "water", "clouds", "aurora", "fog", "grid", "planet", "nebula", "forest", "shapes", "tileset", "scenery", "light_shafts", "render3d",
+    "fill", "sky", "glow", "sun", "stars", "ridge", "water", "clouds", "aurora", "fog", "grid", "planet", "nebula", "forest", "shapes", "tileset", "scenery", "light_shafts", "terrain_tiles", "topdown_tiles", "icons", "ui_kit", "render3d",
 ];
 
 pub fn check(json: &str) -> Report {
@@ -146,8 +150,9 @@ pub fn check(json: &str) -> Report {
                 let first = scene.layers.iter().find(|l| l.enabled != Some(false));
                 let opaque_first = matches!(
                     first.map(|l| &l.kind),
-                    Some(LayerKind::Fill(_)) | Some(LayerKind::Sky(_)) | Some(LayerKind::Tileset(_))
-                ) || matches!(first.map(|l| &l.kind), Some(LayerKind::Render3d(s)) if !s.transparent);
+                    Some(LayerKind::Fill(_)) | Some(LayerKind::Sky(_)) | Some(LayerKind::Tileset(_)) | Some(LayerKind::TerrainTiles(_)) | Some(LayerKind::TopdownTiles(_)) | Some(LayerKind::Icons(_)) | Some(LayerKind::UiKit(_))
+                ) || matches!(first.map(|l| &l.kind), Some(LayerKind::Render3d(s)) if !s.transparent)
+                    || matches!(first.map(|l| &l.kind), Some(LayerKind::Scenery(s)) if s.element == "cave_back");
                 if !opaque_first && !scene.transparent {
                     r.warnings.push("first layer is not a background (sky/fill/opaque render3d): edges may be black or empty".into());
                 }
@@ -223,6 +228,10 @@ pub fn schema() -> Value {
             "tileset" => serde_json::to_value(Tileset::default()),
         "scenery" => serde_json::to_value(crate::game::env::Scenery::default()),
         "light_shafts" => serde_json::to_value(crate::game::env::Shafts::default()),
+        "terrain_tiles" => serde_json::to_value(crate::game::terrain::TerrainTiles::default()),
+        "topdown_tiles" => serde_json::to_value(crate::game::topdown::TopdownTiles::default()),
+        "icons" => serde_json::to_value(crate::game::icons::Icons::default()),
+        "ui_kit" => serde_json::to_value(crate::game::ui::UiKit::default()),
             _ => serde_json::to_value(crate::tracer::Scene3d::default()),
         }
         .unwrap();

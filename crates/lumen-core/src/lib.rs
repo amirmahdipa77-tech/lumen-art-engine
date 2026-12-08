@@ -39,6 +39,8 @@ pub struct Rendered {
     pub seed: u32,
     /// extra named outputs (e.g. parallax layers): (name, image, transparent)
     pub outputs: Vec<(String, Canvas, bool)>,
+    /// game metadata (frames, 9-slice margins, tile size, parallax factors); the CLI writes it as JSON
+    pub meta: Option<serde_json::Value>,
 }
 
 pub fn parse_scene(json: &str) -> Result<Scene, String> {
@@ -46,6 +48,10 @@ pub fn parse_scene(json: &str) -> Result<Scene, String> {
 }
 
 pub fn scene_size(scene: &Scene, opts: &RenderOpts) -> Result<(usize, usize), String> {
+    // atlases (tiles, icons, UI) are pixel-exact: their size comes from the layer, not --size
+    if let Some(sz) = scene.layers.iter().filter(|l| l.enabled != Some(false)).find_map(|l| game::sheet::natural_size(&l.kind)) {
+        return Ok(sz);
+    }
     let (w, h) = match opts.size {
         Some(s) => s,
         None => match &scene.size {
@@ -72,6 +78,8 @@ pub fn render_scene(scene: &Scene, opts: &RenderOpts) -> Result<Rendered, String
     let mut canvas = Canvas::new(w, h);
     let wanted: Vec<String> = scene.outputs.iter().flat_map(|o| o.layers.clone()).collect();
     let mut kept: Vec<(String, Canvas)> = vec![];
+    let mut sheet_outputs: Vec<(String, Canvas, bool)> = vec![];
+    let mut meta: Option<serde_json::Value> = None;
     for (i, layer) in scene.layers.iter().enumerate() {
         if layer.enabled == Some(false) {
             continue;
@@ -86,8 +94,22 @@ pub fn render_scene(scene: &Scene, opts: &RenderOpts) -> Result<Rendered, String
             }
             (k, _) => k.clone(),
         };
-        let buf = layers2d::render(&kind, &ctx, &canvas, i as u32)
-            .map_err(|e| format!("layer {} ({}): {}", i, layer.kind.type_name(), e))?;
+        let buf = if game::sheet::is_sheet(&kind) {
+            let so = game::sheet::render(&kind, &ctx).map_err(|e| format!("layer {} ({}): {}", i, layer.kind.type_name(), e))?;
+            for f in &so.frames {
+                sheet_outputs.push((f.name.clone(), game::sheet::crop_px(&so.image, f.x, f.y, f.w, f.h), true));
+            }
+            for (n, c, tr) in &so.extras {
+                sheet_outputs.push((n.clone(), c.clone(), *tr));
+            }
+            let mut m = so.meta.clone();
+            m["frames"] = serde_json::to_value(&so.frames).unwrap_or_default();
+            m["atlas"] = serde_json::json!({"w": so.image.w, "h": so.image.h});
+            meta = Some(m);
+            so.image
+        } else {
+            layers2d::render(&kind, &ctx, &canvas, i as u32).map_err(|e| format!("layer {} ({}): {}", i, layer.kind.type_name(), e))?
+        };
         canvas.composite(&buf, layer.blend, layer.opacity);
         if !opts.quiet {
             eprintln!("  layer {:>2} {:<9} {:>7.2}s", i, layer.kind.type_name(), t0.elapsed().as_secs_f32());
@@ -119,6 +141,16 @@ pub fn render_scene(scene: &Scene, opts: &RenderOpts) -> Result<Rendered, String
         }
         outputs.push((o.name.clone(), c, o.transparent));
     }
+    if scene.outputs.iter().any(|o| o.parallax.is_some()) {
+        let layers: Vec<serde_json::Value> = scene
+            .outputs
+            .iter()
+            .map(|o| serde_json::json!({"name": o.name, "parallax": o.parallax.unwrap_or(1.0), "transparent": o.transparent, "seamless_x": true}))
+            .collect();
+        meta = Some(serde_json::json!({"kind": "parallax", "size": [w, h], "layers": layers, "order": "back to front",
+            "light": scene.light.as_ref().map(|l| serde_json::json!({"angle": l.angle, "elevation": l.elevation}))}));
+    }
+    outputs.extend(sheet_outputs);
     post::apply(&mut canvas, &scene.post, seed, !scene.transparent);
-    Ok(Rendered { image: canvas, transparent: scene.transparent, seed, outputs })
+    Ok(Rendered { image: canvas, transparent: scene.transparent, seed, outputs, meta })
 }

@@ -61,6 +61,9 @@ pub fn render(kind: &LayerKind, ctx: &Ctx, canvas: &Canvas, index: u32) -> Resul
         LayerKind::Tileset(l) => crate::tiles::render(l, ctx, &mut out)?,
         LayerKind::Scenery(l) => crate::game::env::render(l, ctx, &mut out)?,
         LayerKind::LightShafts(l) => crate::game::env::shafts(l, ctx, canvas, &mut out)?,
+        LayerKind::TerrainTiles(_) | LayerKind::TopdownTiles(_) | LayerKind::Icons(_) | LayerKind::UiKit(_) => {
+            out = crate::game::sheet::render(kind, ctx)?.image;
+        }
         LayerKind::Render3d(sc) => {
             out = crate::tracer::render(sc, ctx)?;
         }

@@ -129,6 +129,27 @@ fn do_render(sc: &scene::Scene, a: &RenderArgs) -> Result<(), String> {
         img.save_png(&op.to_string_lossy(), *tr, r.seed)?;
         eprintln!("lumen: wrote {}", op.display());
     }
+    if let Some(mut m) = r.meta.clone() {
+        m["generator"] = serde_json::json!(format!("lumen {}", lumen_core::VERSION));
+        m["seed"] = serde_json::json!(r.seed);
+        m["image"] = serde_json::json!(p.file_name().map(|f| f.to_string_lossy().to_string()));
+        let file_of = |n: &str| format!("{}_{}.png", stem, n);
+        if let Some(fr) = m.get_mut("frames").and_then(|f| f.as_array_mut()) {
+            for f in fr.iter_mut() {
+                let n = f["name"].as_str().unwrap_or("").to_string();
+                f["file"] = serde_json::json!(file_of(&n));
+            }
+        }
+        if let Some(ls) = m.get_mut("layers").and_then(|f| f.as_array_mut()) {
+            for f in ls.iter_mut() {
+                let n = f["name"].as_str().unwrap_or("").to_string();
+                f["file"] = serde_json::json!(file_of(&n));
+            }
+        }
+        let jp = dir.join(format!("{}.json", stem));
+        std::fs::write(&jp, serde_json::to_string_pretty(&m).unwrap()).map_err(|e| e.to_string())?;
+        eprintln!("lumen: wrote {}", jp.display());
+    }
     let st = inspect::inspect(&r.image);
     if !r.transparent {
         eprintln!(

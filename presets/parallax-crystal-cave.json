@@ -1,0 +1,190 @@
+{
+ "lumen": 1,
+ "name": "parallax-crystal-cave",
+ "description": "Dark-biome side-scroller background: 6 seamless parallax layers of a crystal cave, emissive crystals and mushrooms that bloom and light the rock around them, drifting spores",
+ "tags": [
+  "game",
+  "parallax",
+  "background",
+  "cave",
+  "dark",
+  "crystals",
+  "glow",
+  "seamless",
+  "side-scroller",
+  "2d",
+  "lighting"
+ ],
+ "palette": "midnight-teal",
+ "palettes": [
+  "midnight-teal"
+ ],
+ "size": "fhd",
+ "seed": 11,
+ "light": {
+  "angle": 105,
+  "elevation": 45,
+  "color": "#8ea6ff",
+  "intensity": 0.32,
+  "ambient": "#3a4f8a",
+  "ambient_strength": 0.3,
+  "bounce": "#2fb5b0",
+  "bounce_strength": 0.12,
+  "rim": 0.45,
+  "shadow": 0.45,
+  "shadow_color": "#05060f",
+  "ao": 0.75,
+  "terminator": 0.2
+ },
+ "layers": [
+  {
+   "type": "scenery",
+   "id": "back",
+   "element": "cave_back",
+   "foliage_dark": "#04060f",
+   "haze_color": "#102043",
+   "rock": "#2a3354",
+   "emissive": "#38d9cf",
+   "focus": 0.5,
+   "density": 0.7,
+   "haze": 0.0,
+   "seed": 1
+  },
+  {
+   "type": "scenery",
+   "id": "far",
+   "element": "cave_rocks",
+   "y": 0.8,
+   "height": 0.38,
+   "depth": 0.75,
+   "rock": "#33406e",
+   "ground": "#1d2342",
+   "emissive": "#46e6dc",
+   "accent": "#7f8cff",
+   "haze_color": "#0f1d40",
+   "haze": 0.5,
+   "glow": 0.55,
+   "density": 0.55,
+   "focus": 0.5,
+   "seed": 2
+  },
+  {
+   "type": "scenery",
+   "id": "mid",
+   "element": "cave_rocks",
+   "y": 0.86,
+   "height": 0.55,
+   "depth": 0.35,
+   "rock": "#55528a",
+   "ground": "#211f3a",
+   "emissive": "#5af2ff",
+   "accent": "#b06bff",
+   "haze_color": "#16244a",
+   "haze": 0.18,
+   "glow": 0.8,
+   "density": 0.5,
+   "focus": 0.45,
+   "seed": 3
+  },
+  {
+   "type": "scenery",
+   "id": "ground",
+   "element": "cave_ground",
+   "y": 0.885,
+   "height": 0.32,
+   "depth": 0.0,
+   "rock": "#5f5a80",
+   "ground": "#2a2545",
+   "emissive": "#62f4ff",
+   "accent": "#ff5fcf",
+   "haze": 0.0,
+   "glow": 0.9,
+   "density": 0.6,
+   "focus": 0.45,
+   "seed": 4
+  },
+  {
+   "type": "scenery",
+   "id": "ceiling",
+   "element": "cave_ceiling",
+   "height": 0.32,
+   "depth": 0.0,
+   "rock": "#17162b",
+   "emissive": "#62f4ff",
+   "accent": "#ff5fcf",
+   "haze": 0.0,
+   "glow": 0.7,
+   "density": 0.55,
+   "focus": 0.45,
+   "blur": 3,
+   "seed": 5
+  },
+  {
+   "type": "scenery",
+   "id": "spores",
+   "element": "motes",
+   "y": 0.86,
+   "height": 0.62,
+   "emissive": "#a8fff6",
+   "density": 0.5,
+   "glow": 0.9,
+   "haze": 0.0,
+   "seed": 6
+  }
+ ],
+ "outputs": [
+  {
+   "name": "1_back",
+   "layers": [
+    "back"
+   ],
+   "parallax": 0.0
+  },
+  {
+   "name": "2_far",
+   "layers": [
+    "far"
+   ],
+   "transparent": true,
+   "parallax": 0.2
+  },
+  {
+   "name": "3_mid",
+   "layers": [
+    "mid"
+   ],
+   "transparent": true,
+   "parallax": 0.45
+  },
+  {
+   "name": "4_ground",
+   "layers": [
+    "ground"
+   ],
+   "transparent": true,
+   "parallax": 1.0
+  },
+  {
+   "name": "5_spores",
+   "layers": [
+    "spores"
+   ],
+   "transparent": true,
+   "parallax": 0.8
+  },
+  {
+   "name": "6_ceiling",
+   "layers": [
+    "ceiling"
+   ],
+   "transparent": true,
+   "parallax": 1.3
+  }
+ ],
+ "post": {
+  "vignette": 0.0,
+  "grain": 0.0,
+  "tonemap": "none",
+  "bloom": 0.0
+ }
+}
