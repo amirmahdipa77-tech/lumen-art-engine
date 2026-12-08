@@ -406,7 +406,7 @@ fn build_world(sc: &Scene3d, ctx: &Ctx) -> Result<World, String> {
         None
     };
     let fog = match &sc.fog {
-        Some(f) => Some((f.density, rgb(ctx, &f.color)?, f.sun_scatter)),
+        Some(f) => Some((f.density, rgb(ctx, &f.color)? * sc.sky.intensity, f.sun_scatter)),
         None => None,
     };
     Ok(World {
@@ -762,6 +762,9 @@ fn trace(w: &World, mut o: V3, mut d: V3, max_b: u32, clampv: f32, transparent: 
     let mut out = Sample { l: V3::ZERO, alpha: 1.0, albedo: V3::ONE, normal: V3::ZERO, depth: 1e4 };
     let mut fog_t = 1.0;
     let mut fog_add = V3::ZERO;
+    // denoiser features come from the first non-specular hit (keeps refraction/reflection sharp)
+    let mut feat = false;
+    let mut dist_acc = 0.0f32;
     for depth in 0..max_b {
         let hit = w.intersect(o, d, 1e5);
         let hit = match hit {
@@ -777,9 +780,12 @@ fn trace(w: &World, mut o: V3, mut d: V3, max_b: u32, clampv: f32, transparent: 
                     add = add * (clampv / add.maxc());
                 }
                 l += add;
-                if depth == 0 {
-                    out.albedo = sky.max(V3::splat(1e-3));
+                if !feat {
+                    out.albedo = (thr * sky).max(V3::splat(1e-3));
                     out.normal = -d;
+                    out.depth = dist_acc + 1e3;
+                }
+                if depth == 0 {
                     if let Some((den, fc, ss)) = w.fog {
                         let _ = den;
                         let sun_s = w.sun.map(|(sd, sc, _)| sc * (ss * 0.05 * d.dot(sd).max(0.0).powf(8.0))).unwrap_or(V3::ZERO);
@@ -793,9 +799,8 @@ fn trace(w: &World, mut o: V3, mut d: V3, max_b: u32, clampv: f32, transparent: 
             Some(h) => h,
         };
         let p = o + d * hit.t;
+        dist_acc += hit.t;
         if depth == 0 {
-            out.normal = hit.n;
-            out.depth = hit.t;
             if let Some((den, fc, ss)) = w.fog {
                 fog_t = (-den * hit.t).exp();
                 let sun_s = w.sun.map(|(sd, sc, _)| sc * (ss * 0.08 * d.dot(sd).max(0.0).powf(6.0))).unwrap_or(V3::ZERO);
@@ -806,8 +811,11 @@ fn trace(w: &World, mut o: V3, mut d: V3, max_b: u32, clampv: f32, transparent: 
             if spec {
                 l += thr * w.lights[li].le;
             }
-            if depth == 0 {
-                out.albedo = w.lights[li].le.max(V3::splat(1e-3));
+            if !feat {
+                out.albedo = (thr * w.lights[li].le).max(V3::splat(1e-3));
+                out.normal = hit.n;
+                out.depth = dist_acc;
+                feat = true;
             }
             break;
         }
@@ -823,12 +831,19 @@ fn trace(w: &World, mut o: V3, mut d: V3, max_b: u32, clampv: f32, transparent: 
         let n = hit.n;
         let front = d.dot(n) < 0.0;
         let nf = if front { n } else { -n };
-        if depth == 0 {
-            out.albedo = match m.k {
-                MK::Glass | MK::Metal => V3::ONE,
-                MK::Emissive => m.emit.max(V3::splat(1e-3)),
-                _ => base.max(V3::splat(1e-3)),
-            };
+        if !feat {
+            let specular = m.k == MK::Glass || (m.k == MK::Metal && m.rough < 0.3);
+            if !specular || depth + 1 == max_b {
+                out.albedo = match m.k {
+                    MK::Glass | MK::Metal => thr * base,
+                    MK::Emissive => thr * m.emit,
+                    _ => thr * base,
+                }
+                .max(V3::splat(1e-3));
+                out.normal = nf;
+                out.depth = dist_acc;
+                feat = true;
+            }
         }
         match m.k {
             MK::Emissive => {
