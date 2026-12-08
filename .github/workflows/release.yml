@@ -8,9 +8,24 @@ on:
 permissions:
   contents: write
 
+# Binaries go straight to the GitHub Release (no workflow artifacts, so the
+# account's Actions artifact-storage quota is never involved).
 jobs:
+  create-release:
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: create release (idempotent)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Lumen $GITHUB_REF_NAME" --generate-notes
+
   build:
     name: build ${{ matrix.target }}
+    needs: create-release
+    if: always() && (needs.create-release.result == 'success' || needs.create-release.result == 'skipped')
     strategy:
       fail-fast: false
       matrix:
@@ -49,21 +64,9 @@ jobs:
         run: |
           ext=""; [[ "${{ matrix.target }}" == *windows* ]] && ext=".exe"
           ./dist/lumen-${{ matrix.target }}$ext preset render mountain-lake-sunset --size preview -o smoke.png
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lumen-${{ matrix.target }}
-          path: dist/*
-
-  release:
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/')
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: dist
-          merge-multiple: true
-      - uses: softprops/action-gh-release@v2
-        with:
-          files: dist/*
-          generate_release_notes: true
+      - name: upload to release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --clobber
