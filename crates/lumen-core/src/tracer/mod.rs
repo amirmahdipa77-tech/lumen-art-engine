@@ -817,7 +817,6 @@ fn trace(w: &World, mut o: V3, mut d: V3, max_b: u32, clampv: f32, transparent: 
                 out.albedo = (thr * w.lights[li].le).max(V3::splat(1e-3));
                 out.normal = hit.n;
                 out.depth = dist_acc;
-                feat = true;
             }
             break;
         }

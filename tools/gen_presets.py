@@ -198,7 +198,6 @@ def _():
     items = [
         {"shape": "rect", "x": 0, "y": 640, "w": 1600, "h": 360, "fill": "mix(@sky_mid,@horizon,0.5)"},
         {"shape": "circle", "cx": 940, "cy": 430, "r": 210, "fill": red},
-        {"shape": "path", "d": "M 560 640 A 0 0 0 0 0 0 0", "fill": navy} if False else
         {"shape": "polygon", "points": [[560 + 240 * math.cos(math.pi + i * math.pi / 48), 640 + 240 * math.sin(math.pi + i * math.pi / 48)] for i in range(49)], "fill": navy},
         {"shape": "polygon", "points": [[1060, 640], [1060, 400]] + [[1060 + 240 * math.cos(-math.pi / 2 + i * math.pi / 96), 640 + 240 * math.sin(-math.pi / 2 + i * math.pi / 96)] for i in range(49)], "fill": mustard},
         {"shape": "rect", "x": 300, "y": 640, "w": 1000, "h": 16, "fill": ink},
