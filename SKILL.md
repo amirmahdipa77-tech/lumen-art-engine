@@ -63,7 +63,7 @@ python -m lumen_py preset render mountain-lake-sunset --size desktop -o out.png
 python -m lumen_py render ../examples/minimal-sunset.json -o out.png
 ```
 
-`lumen_py` reads the **same** scene files and presets. All 2D layers are implemented and look nearly identical to the Rust output. 3D (`render3d`) uses a simpler SDF ray-marcher (direct light, soft shadows, AO, one reflection/refraction bounce) at reduced internal resolution: fine for a preview, not as rich as the Rust path tracer. Run it from the repo so it finds `palettes/` and `presets/`.
+`lumen_py` reads the **same** scene files and presets. All 2D layers are implemented and look nearly identical to the Rust output. Game art: `icons` (`rpg-icons`), `ui_kit` (`ui-kit`) and `topdown_tiles` (`tileset`) are implemented with the same lighting and export the same PNGs + JSON; `scenery`, `light_shafts` and `terrain_tiles` (`parallax-forest`, `parallax-crystal-cave`, `platformer-tileset`) need the Rust binary — `lumen_py` stops with a clear message for those. 3D (`render3d`) uses a simpler SDF ray-marcher (direct light, soft shadows, AO, one reflection/refraction bounce) at reduced internal resolution: fine for a preview, not as rich as the Rust path tracer. Run it from the repo so it finds `palettes/` and `presets/`.
 
 ### Step 4 — nothing runs? Write the code yourself
 

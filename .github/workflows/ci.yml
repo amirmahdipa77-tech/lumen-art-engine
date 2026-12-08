@@ -13,6 +13,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo test --release --locked
       - run: cargo run --release -p lumen-cli -- preset render synthwave-horizon --size preview -o ci.png
+      - run: |
+          cargo run --release -p lumen-cli -- preset render parallax-forest --size preview -o pf/pf.png
+          cargo run --release -p lumen-cli -- inspect pf/pf.json
   python:
     runs-on: ubuntu-latest
     steps:
@@ -25,3 +28,5 @@ jobs:
         run: |
           python -m lumen_py preset render mountain-lake-sunset --size preview -o ../py.png
           python -m lumen_py check ../examples/minimal-sunset.json
+          python -m lumen_py preset render rpg-icons -o ../icons.png
+          python -m lumen_py preset render tileset -o ../tiles.png

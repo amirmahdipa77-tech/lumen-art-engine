@@ -9,6 +9,7 @@ from .core import Palette, blend, blur, lin_to_srgb, srgb_to_lin, to_oklab, from
 from .layers import Ctx, LAYERS, DEFAULTS
 from .shapes import shapes, tileset
 from .raymarch import render3d
+from . import game
 
 SIZES = {"phone": (1179, 2556), "phone-hd": (1290, 2796), "android": (1440, 3120), "tablet": (2048, 2732), "fhd": (1920, 1080),
          "desktop": (2560, 1440), "4k": (3840, 2160), "ultrawide": (3440, 1440), "square": (2048, 2048), "preview": (960, 540),
@@ -98,11 +99,17 @@ def render_layer(l, ctx, canvas):
         return tileset(l, ctx, canvas)
     if t == "render3d":
         return render3d(l, ctx, max_width=480 if ctx.preview else 960)
+    if t in game.RUST_ONLY:
+        raise ValueError(f"layer type '{t}' (parallax environments / platformer terrain) needs the Rust engine: "
+                         "download the prebuilt `lumen` binary (see SKILL.md step 1); lumen_py renders icons, ui_kit and topdown_tiles")
     raise ValueError(f"unknown layer type '{t}'")
 
 
-def render_scene(scene, size=None, seed=None, palette=None, preview=False, quiet=False):
+def render_scene(scene, size=None, seed=None, palette=None, preview=False, quiet=False, with_meta=False):
     w, h = parse_size(size) if size else (parse_size(scene["size"]) if scene.get("size") else (1920, 1080))
+    sheet = next((l for l in scene["layers"] if l.get("enabled") is not False and l.get("type") in game.SHEETS), None)
+    if sheet is not None:
+        w, h = game.natural_size(sheet)  # atlases are pixel-exact
     base = (scene.get("palettes") or ["ember-dusk"])[0]
     pal = Palette(palette if palette else scene.get("palette"), base)
     seed = scene.get("seed", 0) if seed is None else seed
@@ -110,12 +117,22 @@ def render_scene(scene, size=None, seed=None, palette=None, preview=False, quiet
     canvas = np.zeros((h, w, 4), np.float32)
     wanted = {i for o in scene.get("outputs", []) for i in o["layers"]}
     kept = {}
+    sheet_outs = []
+    meta = None
     for i, l in enumerate(scene["layers"]):
         if l.get("enabled") is False:
             continue
         t0 = time.time()
         l = dict(l, _index=i)
-        buf = render_layer(l, ctx, canvas)
+        if l["type"] in game.SHEETS:
+            img, frames, extras, m = game.render_sheet(l, ctx, scene.get("light"))
+            buf = img
+            for f in frames:
+                sheet_outs.append((f["name"], img[f["y"]:f["y"] + f["h"], f["x"]:f["x"] + f["w"]], True))
+            sheet_outs.extend(extras)
+            meta = dict(m, frames=frames, atlas={"w": img.shape[1], "h": img.shape[0]})
+        else:
+            buf = render_layer(l, ctx, canvas)
         op = l.get("opacity", 1.0)
         canvas = blend(canvas, buf, l.get("blend", "normal"), op)
         if not quiet:
@@ -132,8 +149,14 @@ def render_scene(scene, size=None, seed=None, palette=None, preview=False, quiet
             x, y, cw, ch = o["crop"]
             c = c[int(round(y * h)):int(round((y + ch) * h)), int(round(x * w)):int(round((x + cw) * w))]
         outputs.append((o["name"], c, o.get("transparent", False)))
+    if any("parallax" in o for o in scene.get("outputs", [])):
+        meta = {"kind": "parallax", "size": [w, h], "layers": [{"name": o["name"], "parallax": o.get("parallax", 1.0), "transparent": o.get("transparent", False),
+                "seamless_x": o.get("parallax", 1.0) > 0} for o in scene.get("outputs", [])]}
+    outputs.extend(sheet_outs)
     transparent = bool(scene.get("transparent"))
     canvas = post(canvas, scene.get("post"), seed, not transparent)
+    if with_meta:
+        return canvas, transparent, seed, outputs, meta
     return canvas, transparent, seed, outputs
 
 
